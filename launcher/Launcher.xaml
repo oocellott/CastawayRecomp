@@ -1,0 +1,282 @@
+<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         x:Name="Screen" Stretch="Uniform" SnapsToDevicePixels="True">
+  <Viewbox.Resources>
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Height" Value="39"/>
+      <Setter Property="Foreground" Value="#E7FAF7"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Box" Background="#AB0B3038" BorderBrush="#608FC6C6"
+                    BorderThickness="1.2" CornerRadius="10">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="#DF20545B"/>
+                <Setter TargetName="Box" Property="BorderBrush" Value="#94EFD6"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="#83EBD0"/>
+                <Setter TargetName="Box" Property="BorderBrush" Value="#B3FFE6"/>
+                <Setter Property="Foreground" Value="#073737"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="#FFF2AB"/>
+                <Setter TargetName="Box" Property="BorderThickness" Value="2.2"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Cursor" Value="Arrow"/>
+                <Setter TargetName="Box" Property="Background" Value="#AC09282E"/>
+                <Setter TargetName="Box" Property="BorderBrush" Value="#415D898B"/>
+                <Setter Property="Foreground" Value="#A1B6BC"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="RadioButton" BasedOn="{StaticResource Choice}"/>
+    <Style x:Key="Caption" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#FBFCF3"/>
+      <Setter Property="Margin" Value="1,0,0,6"/>
+    </Style>
+    <Style x:Key="Quiet" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#FAFFF8"/>
+      <Setter Property="Background" Value="#AE062933"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Edge" CornerRadius="18" BorderBrush="#40DEFFF0" BorderThickness="1"
+                    Background="{TemplateBinding Background}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="Background" Value="#F0215155"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Edge" Property="Background" Value="#FF092D36"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#FFE593"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Edge" Property="Opacity" Value="0.6"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#073538"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="FontSize" Value="23"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Background="#A06412" Margin="0,4,0,0" CornerRadius="15"/>
+              <Border x:Name="Face" Margin="0,0,0,4" CornerRadius="15" BorderThickness="1,1.5,1,0.6" BorderBrush="#FFF09E">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#FFE381" Offset="0"/>
+                    <GradientStop Color="#FFBB35" Offset="1"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#FFE28D"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="White"/><Setter TargetName="Face" Property="BorderThickness" Value="2.5"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Margin" Value="0,3,0,1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Background" Value="#A7CBC1"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Letreiramento vetorial original. -->
+    <PathGeometry x:Key="NameArt" FillRule="EvenOdd" Figures="
+      M55,16 Q43,-1 21,7 C-3,14 -5,64 11,79 Q27,93 53,73 L46,54 Q24,73 23,49 Q20,16 43,34 Z
+      M51,76 L66,12 94,9 105,72 83,75 82,63 71,64 70,77 Z M74,49 L79,27 81,48 Z
+      M145,25 Q124,18 124,28 C124,34 154,32 151,54 Q149,78 108,71 L106,52 Q132,61 130,51 C130,46 103,47 104,28 Q105,6 146,9 Z
+      M149,9 L202,7 199,27 184,26 184,70 161,71 165,26 149,28 Z
+      M188,70 L205,7 231,6 242,70 222,69 220,58 208,58 207,70 Z M211,44 L217,23 218,44 Z
+      M236,7 L257,8 258,42 267,13 281,13 285,43 292,8 312,9 297,72 276,71 272,46 264,71 246,70 Z
+      M299,72 L319,11 344,10 355,76 334,74 333,63 321,62 318,73 Z M324,48 L331,28 331,49 Z
+      M349,12 L372,11 377,37 390,6 414,10 386,56 382,85 357,80 365,52 Z"/>
+    <Geometry x:Key="WindowIcon">M1,3 H19 V17 H1 Z M1,7 H19</Geometry>
+    <Geometry x:Key="FullIcon">M1,7 V2 H7 M13,2 H19 V7 M19,13 V18 H13 M7,18 H1 V13</Geometry>
+    <Style x:Key="LineIcon" TargetType="Path">
+      <Setter Property="Stroke" Value="{Binding RelativeSource={RelativeSource AncestorType=RadioButton},Path=Foreground}"/>
+      <Setter Property="Width" Value="21"/><Setter Property="Height" Value="20"/>
+      <Setter Property="Margin" Value="0,0,9,0"/>
+      <Setter Property="StrokeThickness" Value="1.65"/><Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+    </Style>
+    <Style x:Key="KeyRow" TargetType="Grid">
+      <Setter Property="Height" Value="35"/>
+    </Style>
+    <Style x:Key="Key" TargetType="TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#A3F0D9"/>
+    </Style>
+  </Viewbox.Resources>
+  <Grid Width="1040" Height="650" Background="#072C31" ClipToBounds="True">
+    <Image x:Name="Island" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Rectangle>
+      <Rectangle.Fill>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.03">
+          <GradientStop Offset="0" Color="#CE031F26"/>
+          <GradientStop Offset="0.225" Color="#EA03262B"/>
+          <GradientStop Offset="0.36" Color="#D4052C32"/>
+          <GradientStop Offset="0.49" Color="#42042E34"/>
+          <GradientStop Offset="0.61" Color="#0003262B"/>
+        </LinearGradientBrush>
+      </Rectangle.Fill>
+    </Rectangle>
+    <Rectangle x:Name="DragArea" Fill="Transparent"/>
+    <Grid x:Name="Logo" Width="358" Height="154" HorizontalAlignment="Left" VerticalAlignment="Top"
+          Margin="47,35,0,0" IsHitTestVisible="False">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-4,0,0">
+        <Canvas Width="22" Height="33" Margin="0,0,7,0">
+          <Path Data="M11,0 L21,14 11,32 1,14 Z" Fill="#49E889" Stroke="#CCFFD3" StrokeThickness="1"/>
+          <Path Data="M11,0 L11,14 1,14 Z" Fill="#D9FE69"/>
+          <Path Data="M11,0 L21,14 11,14 Z" Fill="#71EF59"/>
+          <Path Data="M1,14 L11,14 11,32 Z" Fill="#26C987"/>
+          <Path Data="M11,14 L21,14 11,32 Z" Fill="#02956E"/>
+        </Canvas>
+        <TextBlock Text="THE SIMS 2" Foreground="#F5FFF5" FontFamily="Segoe UI Black" FontSize="23" FontStyle="Italic" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Viewbox Width="352" Height="95" VerticalAlignment="Top" Margin="0,26,0,0">
+        <Canvas Width="432" Height="99">
+          <Canvas.RenderTransform>
+            <TransformGroup><SkewTransform AngleX="-6"/><RotateTransform Angle="-2" CenterX="210" CenterY="46"/><TranslateTransform X="14" Y="3"/></TransformGroup>
+          </Canvas.RenderTransform>
+          <Path Data="{StaticResource NameArt}" Stroke="#00272B" StrokeThickness="13" Fill="#00272B" StrokeLineJoin="Round" Canvas.Top="5"/>
+          <Path Data="{StaticResource NameArt}" Stroke="#B97325" StrokeThickness="3.3" Fill="#B97325" StrokeLineJoin="Round" Canvas.Top="5"/>
+          <Path Data="{StaticResource NameArt}" Stroke="#FFF1C6" StrokeThickness="1.5" StrokeLineJoin="Round">
+            <Path.Fill>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFEEE" Offset=".22"/><GradientStop Color="#FFE194" Offset="1"/></LinearGradientBrush>
+            </Path.Fill>
+          </Path>
+        </Canvas>
+      </Viewbox>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,112,0,0">
+        <Path Data="M0,4 L50,2 54,4 50,6 Z M57,4 L61,0 65,4 61,8 Z" Fill="#70D9BD" VerticalAlignment="Center" Margin="0,1,11,0"/>
+        <TextBlock Text="R E C O M P" Foreground="#97EED3" FontWeight="Black" FontSize="16" VerticalAlignment="Center"/>
+        <Path Data="M65,4 L15,2 11,4 15,6 Z M8,4 L4,0 0,4 4,8 Z" Fill="#70D9BD" VerticalAlignment="Center" Margin="11,1,0,0"/>
+      </StackPanel>
+    </Grid>
+    <StackPanel x:Name="Settings" Width="348" Margin="52,178,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+      <Grid>
+        <TextBlock Text="Idioma do jogo" Style="{StaticResource Caption}"/>
+        <TextBlock x:Name="LanguageHint" Foreground="#9ADDCB" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,2,1,0"/>
+      </Grid>
+      <UniformGrid Rows="1" Columns="3" Margin="-4,0,-4,0">
+        <RadioButton x:Name="Brazil" Content="PT-BR" Margin="4,0" GroupName="Language" AutomationProperties.Name="Português do Brasil" ToolTip="Português do Brasil em revisão. Alguns textos ainda aparecem em inglês."/>
+        <RadioButton x:Name="Portugal" Content="PT-PT" Margin="4,0" GroupName="Language" AutomationProperties.Name="Português de Portugal" ToolTip="Português de Portugal da ISO. Alguns textos ainda aparecem em inglês."/>
+        <RadioButton x:Name="English" Content="Inglês" Margin="4,0" GroupName="Language" ToolTip="Texto original da edição USA/Canada."/>
+      </UniformGrid>
+      <Grid Margin="0,12,0,0">
+        <TextBlock Text="Resolução interna" Style="{StaticResource Caption}"/>
+        <TextBlock x:Name="ScaleHint" Foreground="#9ADDCB" Text="Nativa" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,2,1,0"/>
+      </Grid>
+      <UniformGrid Rows="1" Columns="4" Margin="-4,0,-4,0">
+        <RadioButton x:Name="Scale1" Content="1×" IsChecked="True" Margin="4,0" GroupName="Scale" ToolTip="Resolução nativa do jogo. Melhor desempenho."/>
+        <RadioButton x:Name="Scale2" Content="2×" Margin="4,0" GroupName="Scale" ToolTip="Dobra a largura e a altura internas."/>
+        <RadioButton x:Name="Scale3" Content="3×" Margin="4,0" GroupName="Scale" ToolTip="Triplica a resolução em cada eixo. Exige mais da GPU."/>
+        <RadioButton x:Name="Scale4" Content="4×" Margin="4,0" GroupName="Scale" ToolTip="Quatro vezes a resolução em cada eixo. Maior custo gráfico."/>
+      </UniformGrid>
+      <TextBlock Text="Modo de tela" Style="{StaticResource Caption}" Margin="1,12,0,6"/>
+      <UniformGrid Rows="1" Columns="2" Margin="-4,0,-4,0">
+        <RadioButton x:Name="Windowed" IsChecked="True" Margin="4,0" GroupName="Display" AutomationProperties.Name="Janela">
+          <StackPanel Orientation="Horizontal"><Path Data="{StaticResource WindowIcon}" Style="{StaticResource LineIcon}"/><TextBlock Text="Janela"/></StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="Fullscreen" Margin="4,0" GroupName="Display" AutomationProperties.Name="Tela cheia">
+          <StackPanel Orientation="Horizontal"><Path Data="{StaticResource FullIcon}" Style="{StaticResource LineIcon}"/><TextBlock Text="Tela cheia"/></StackPanel>
+        </RadioButton>
+      </UniformGrid>
+      <TextBlock Text="Taxa de quadros" Style="{StaticResource Caption}" Margin="1,12,0,6"/>
+      <UniformGrid Columns="2" Rows="1" Margin="-4,0,-4,0">
+        <RadioButton x:Name="Original" Margin="4,0" Content="30 FPS" IsChecked="True" GroupName="Rate" ToolTip="Ritmo original do jogo, cerca de 30 imagens novas por segundo."/>
+        <RadioButton x:Name="Future" Margin="4,0" IsEnabled="False" GroupName="Rate" ToolTipService.ShowOnDisabled="True"
+                     AutomationProperties.Name="60 FPS indisponíveis" ToolTip="Ainda indisponível. O jogo precisa manter a velocidade original em 60 FPS.">
+          <StackPanel Orientation="Horizontal">
+            <Path Data="M4,8 V5 A4,4 0 0 1 12,5 V8 M2,8 H14 V17 H2 Z M8,11 V13" Stroke="#ADC5C7" StrokeLineJoin="Round" StrokeThickness="1.6" Width="17" Height="19" VerticalAlignment="Center" Margin="0,0,7,0"/>
+            <TextBlock Text="60 FPS"/>
+          </StackPanel>
+        </RadioButton>
+      </UniformGrid>
+    </StackPanel>
+    <Button x:Name="Play" Style="{StaticResource Primary}" IsDefault="True" Width="348" Height="65" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="52,500,0,0" AutomationProperties.Name="Jogar">
+      <StackPanel Orientation="Horizontal">
+        <Path x:Name="PlayIcon" Data="M2,2 Q2,0 4,1 L19,10 Q21,11 19,12 L4,21 Q2,22 2,20 Z" Fill="#0B3732" Width="22" Height="23" VerticalAlignment="Center" Margin="0,2,10,0"/>
+        <TextBlock x:Name="PlayText" Text="Jogar"/>
+      </StackPanel>
+    </Button>
+    <Button x:Name="Disc" Background="Transparent" BorderThickness="0" Cursor="Hand" Foreground="#E3F4EE"
+            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="52,579,0,0" Width="348" Height="32">
+      <Button.Template>
+        <ControlTemplate TargetType="Button">
+          <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FFDB79"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Button.Template>
+      <StackPanel Orientation="Horizontal">
+        <Ellipse x:Name="DiscDot" Fill="#6DEAAA" Height="8" Width="8" Margin="0,1,9,0"/>
+        <TextBlock x:Name="DiscCaption" FontSize="13" Text="ISO localizada"/>
+        <Path Data="M1,1 L5,5 1,9" Stroke="#D0EBDC" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="8,1,0,0"/>
+      </StackPanel>
+    </Button>
+    <Button x:Name="Updates" Style="{StaticResource Quiet}" Width="206" Height="40" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,181,27">
+      <StackPanel Orientation="Horizontal">
+        <Path Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M16,8 A7,7 0 1 0 15,13 M11,8 L16,8 16,3" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock Text="Buscar atualizações"/>
+      </StackPanel>
+    </Button>
+    <Button x:Name="Controls" Style="{StaticResource Quiet}" Width="142" Height="40" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,27" AutomationProperties.Name="Controles">
+      <StackPanel Orientation="Horizontal">
+        <Path Stroke="White" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M1,1 H22 V15 H1 Z M4,5 h2 m2,0 h2 m2,0 h2 m2,0 h2 M4,8 h2 m2,0 h2 m2,0 h2 m2,0 h2 M7,11 H16" VerticalAlignment="Center" Margin="0,1,9,0"/>
+        <TextBlock Text="Controles"/>
+      </StackPanel>
+    </Button>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,21,0">
+      <Button x:Name="Minimize" Style="{StaticResource Quiet}" Width="35" Height="35" Margin="0,0,8,0" ToolTip="Minimizar" AutomationProperties.Name="Minimizar">
+        <Path Data="M1,8 H14" Stroke="White" StrokeThickness="1.7" Height="13" Width="15"/>
+      </Button>
+      <Button x:Name="Quit" Style="{StaticResource Quiet}" Width="35" Height="35" ToolTip="Fechar" AutomationProperties.Name="Fechar">
+        <Path Data="M1,1 L13,13 M1,13 L13,1" Stroke="White" StrokeThickness="1.8"/>
+      </Button>
+    </StackPanel>
+    <Grid x:Name="Shade" Visibility="Collapsed" Background="#99021B21" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Width="438" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF082D34" CornerRadius="22" BorderThickness="1" BorderBrush="#5267DCC0" Padding="32,25,32,25">
+        <StackPanel>
+          <TextBlock x:Name="DialogTitle" FontSize="24" FontWeight="Bold" Foreground="Ivory" Margin="0,0,0,20" Text="Controles"/>
+          <TextBlock x:Name="Message" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#F6F6E7" FontSize="15" LineHeight="23" Margin="0,0,0,16"/>
+          <StackPanel x:Name="Bindings" TextElement.FontSize="15" TextElement.Foreground="#F6F6E7">
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Mover / câmera"/><TextBlock Style="{StaticResource Key}" Text="WASD / IJKL"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Confirmar"/><TextBlock Style="{StaticResource Key}" Text="Enter ou Espaço"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Círculo"/><TextBlock Style="{StaticResource Key}" Text="E"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Direcional"/><TextBlock Style="{StaticResource Key}" Text="Setas"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Start / Select"/><TextBlock Style="{StaticResource Key}" Text="Esc / Tab"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Menu de controles"/><TextBlock Style="{StaticResource Key}" Text="F1"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Salvar / carregar estado"/><TextBlock Style="{StaticResource Key}" Text="F5 / F8"/></Grid>
+            <Grid Style="{StaticResource KeyRow}"><TextBlock Text="Alternar tela cheia"/><TextBlock Style="{StaticResource Key}" Text="F11"/></Grid>
+          </StackPanel>
+          <Button x:Name="Confirm" Visibility="Collapsed" Style="{StaticResource Quiet}" Height="42" Background="#167760"/>
+          <Button x:Name="Back" Content="Voltar" Style="{StaticResource Quiet}" Height="40" Width="140" Background="#1D5156" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Viewbox>
