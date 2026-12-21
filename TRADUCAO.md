@@ -1,0 +1,71 @@
+# Português no Castaway Recomp
+
+## Jogar em português
+
+Abra **Castaway.exe** e escolha o idioma antes de clicar em **Jogar**. O launcher lembra a seleção. A opção inicial é **PT-BR**. Quem já configurou a tela e a resolução conserva essas escolhas.
+
+| Opção | O que aparece no jogo |
+|---|---|
+| PT-BR | Textos em português com adaptações brasileiras e traduções para algumas lacunas. Ainda há trechos em português europeu e em inglês. |
+| PT-PT | Textos em português encontrados na própria ISO USA/Canada, com inglês onde a tradução falta ou apresenta problemas conhecidos. |
+| Inglês | Textos americanos originais. Desativa as substituições. |
+
+A edição usada é a **SLUS_216.64**. Não foi preciso usar outro disco. A edição europeia não foi testada e tem outro perfil. O trabalho cobre o texto das seis tabelas identificadas no disco americano. Áudio, vídeos e palavras incorporadas a imagens ficam como no original.
+
+**Para mudar de idioma em uma partida em andamento**, salve no cartão pelo menu do jogo. Saia, selecione o novo idioma e carregue a partida pelo cartão. Estados rápidos de F5/F8 podem restaurar os textos que estavam na memória quando foram criados. Evite começar um novo jogo para testar o idioma se desejar manter a partida atual.
+
+## O que a ISO contém
+
+Apenas ajustar o idioma do PS2 para português manteve o título em inglês. A análise de `DATA/QUICKDAT.ARC` encontrou uma coluna de português dentro da edição americana. Ela tem lacunas. Das 16.255 posições distribuídas por seis grupos, 2.912 já estão vazias no original. A classificação abaixo cobre as outras 13.343.
+
+| Português da ISO comparado ao original | Entradas |
+|---|---:|
+| Texto diferente do inglês, com controles compatíveis | 5.365 |
+| Texto idêntico, incluindo nomes e rótulos internos | 500 |
+| Sem texto | 5.433 |
+| Provisório ou marcado como ausente | 2.043 |
+| Marcadores de controle incompatíveis | 2 |
+| **Total com original preenchido** | **13.343** |
+
+A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 1.319 entradas mudaram em relação a PT-PT, incluindo 109 lacunas preenchidas. Há 7.369 posições que ainda usam o original por falta de tradução utilizável. Outros textos idênticos ao original também podem estar em inglês.
+
+Esses números contam posições, inclusive repetições, mensagens de desenvolvimento, nomes próprios, itens de outros jogos e instruções de outras plataformas. Não é possível deduzir uma porcentagem de cobertura da campanha por essa contagem. O critério de comparação não detecta todos os textos incompletos nem todas as frases em inglês.
+
+## Revisão e testes
+
+A primeira revisão priorizou menus, mensagens do cartão de memória, criação da tripulação, profissões, ações, inventário, tutorial, objetivos e diários das ilhas. A adaptação combina um glossário com substituições específicas para cada contexto. Os textos mais longos, especialmente os diários e as mensagens das outras ilhas, ainda precisam de leitura dentro do jogo.
+
+- O teste do launcher percorreu os três idiomas, conferiu a gravação da preferência e iniciou o jogo em PT-BR com um cartão separado. A janela voltou ao launcher após 150 atualizações.
+- Três inicializações curtas mostraram as respectivas instruções de START em inglês, português de Portugal e português do Brasil.
+- Em PT-BR, as verificações visuais passaram pelo menu, criação de Sim, salvamento e leitura do cartão de teste, chegada à praia, tutorial, objetivos e coleta de madeira. Uma partida de teste anterior à tradução também carregou. Houve testes com leitura direta e com pré-carregamento em RAM.
+- A verificação automática leu as 16.255 posições em cada variante, conferiu endereços, terminadores, marcadores e substituições. Testou também a rejeição de dados incompletos, marcadores perdidos e texto maior que o espaço disponível.
+
+## Como revisar uma frase
+
+Edite [idiomas/pt-BR.json](idiomas/pt-BR.json) em UTF-8. As chaves de `entradas` usam o grupo e a posição, ambos contados a partir de zero. Por exemplo, `3:1617` corresponde ao pedido de START. Uma entrada específica tem prioridade sobre o glossário `palavras`. Prefira uma entrada específica se o sentido ou o gênero gramatical depender do contexto.
+
+Preserve códigos de botão como `<BUTTON_04>`, variáveis como `<#>` e códigos de formatação. Um sublinhado pode manter palavras juntas no jogo. Use quebras de linha curtas e confira o resultado na janela. Para revisar uma frase, registre a tela, o trecho anterior e a ação que a exibiu.
+
+O projeto lê as tabelas da ISO a cada início em português, verifica a versão do arquivo e monta os blocos locais em `idiomas/` **dentro da pasta de trabalho**. O arquivo `pt-BR.json` dessa pasta de trabalho é um relatório gerado. O campo `grupos[].revisar` lista os índices que ainda usam o original por lacuna. Edite apenas o arquivo de regras do projeto. Feche e reabra o jogo para aplicar alterações de texto.
+
+Os arquivos locais `pt-BR.bin` e `pt-PT.bin` contêm textos derivados do disco e ficam fora do pacote de código. O leitor aplica apenas os seis intervalos de texto durante a leitura. Nenhuma alteração é gravada na ISO. Uma instalação com o runtime anterior ao suporte a idiomas precisa executar `Compilar.cmd` uma vez.
+
+## Repetir as verificações
+
+Na pasta do projeto, o teste de inicialização usa um cartão descartável e gera capturas em `runs/boot-*`. Para inspecionar o título nas três variantes, altere o argumento de idioma.
+
+```powershell
+.\Testar.cmd -Idioma pt-BR -Frames 941
+.\Testar.cmd -Idioma pt-PT -Frames 941
+.\Testar.cmd -Idioma en-US -Frames 941
+```
+
+Para verificar as tabelas sem rodar o jogo, a instalação atual usa os caminhos abaixo. Se a instalação foi feita em uma pasta independente, troque `..\..\work` por `.\local`.
+
+```powershell
+$work = Resolve-Path ..\..\work
+$iso = (Get-Content "$work\castaway.local.json" -Raw | ConvertFrom-Json).iso
+& "$work\ps2-native-recomp-main\tools\portable\python\python.exe" -I -X utf8 tests\test_locale.py $iso
+```
+
+Os roteiros de desempenho e transições usam estados de referência em inglês. Escolha o teste de inicialização para conferir o idioma desde o começo.
