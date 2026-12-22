@@ -240,6 +240,14 @@ if (Test-Path -LiteralPath $engine) {
     }
 }
 if ($Action -ne 'Build') {
+    $patchStamp = Join-Path $cache 'runtime-patch.sha256'
+    if (!(Test-Path -LiteralPath $patchStamp)) { throw 'Prepare o jogo novamente para aplicar os ajustes do runtime.' }
+    [Castaway.PathGuard]::CheckFile($patchStamp)
+    if ((Get-Content -LiteralPath $patchStamp -Raw).Trim() -ne (Get-CastawaySha256 (Join-Path $project 'scripts\runtime.py'))) {
+        throw 'Os ajustes do runtime mudaram. Prepare o jogo novamente.'
+    }
+}
+if ($Action -ne 'Build') {
     $env:Path = [Environment]::SystemDirectory
 }
 if ($Action -eq 'Build') {
@@ -289,6 +297,7 @@ if ($Action -eq 'Build') {
     [IO.File]::WriteAllText((Join-Path $cache 'engine-integrity.sha256'), $fingerprint)
     [IO.File]::WriteAllText((Join-Path $cache 'runtime-integrity.sha256'), [Castaway.PathGuard]::RuntimeFingerprint($engine))
     [IO.File]::WriteAllText($liveManifest, [Castaway.PathGuard]::LiveFingerprint($engine))
+    [IO.File]::WriteAllText((Join-Path $cache 'runtime-patch.sha256'), (Get-CastawaySha256 (Join-Path $project 'scripts\runtime.py')))
     Remove-Item -LiteralPath $pending
     Write-CompileProgress 100
     if (!$prepareOnly) { & "$project\launcher\build.ps1" }

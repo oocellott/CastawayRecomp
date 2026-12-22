@@ -287,6 +287,19 @@ namespace Castaway {
             };
         }
 
+        bool RuntimePatchCurrent() {
+            try {
+                string stamp = Path.Combine(work, "runtime-patch.sha256");
+                if (!File.Exists(stamp)) return false;
+                PathGuard.CheckFile(stamp);
+                using (var sha = SHA256.Create())
+                using (var file = File.OpenRead(Path.Combine(project, "scripts", "runtime.py"))) {
+                    string actual = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
+                    return String.Equals(File.ReadAllText(stamp).Trim(), actual, StringComparison.OrdinalIgnoreCase);
+                }
+            } catch (Exception) { return false; }
+        }
+
         async Task Play(bool prepare = false) {
             if (busy || modal.IsVisible) return;
             try {
@@ -307,11 +320,11 @@ namespace Castaway {
                 Dialog("Instalação incompleta", "Reinstale o launcher para restaurar a pasta scripts.");
                 return;
             }
-            if (!prepare && (!File.Exists(Path.Combine(work, @"ps2-native-recomp-main\build\native-castaway\ps2run.exe")) ||
+            if (!prepare && (!RuntimePatchCurrent() || !File.Exists(Path.Combine(work, @"ps2-native-recomp-main\build\native-castaway\ps2run.exe")) ||
                 !File.Exists(Path.Combine(work, @"ps2-native-recomp-main\games\castaway\disc\SLUS_216.64")) ||
                 File.Exists(Path.Combine(work, "preparando.lock")))) {
-                Dialog("Preparar o jogo", "Na primeira vez, o launcher verifica sua ISO USA/Canada, baixa o recompilador e as ferramentas e compila o jogo neste PC. Isso requer internet, espaço em disco e pode levar vários minutos. A ISO permanece no seu PC.",
-                    "Baixar ferramentas e preparar", async delegate { await Play(true); });
+                Dialog("Preparar o jogo", "O launcher precisa preparar ou atualizar a compilação local. Ele verifica sua ISO USA/Canada e usa as ferramentas disponíveis, baixando as que faltarem. Isso pode levar vários minutos. A ISO e seus saves permanecem no seu PC.",
+                    "Preparar o jogo", async delegate { await Play(true); });
                 return;
             }
             string problem = null;

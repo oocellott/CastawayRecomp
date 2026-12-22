@@ -31,10 +31,15 @@ class HudTests(unittest.TestCase):
             runtime.prepare(root)
             gs = root / "runtime/src/gs/gs.cpp"
             result = gs.read_bytes()
+            shader = root / "runtime/src/gs/gpu/gs.wgsl"
+            shader_result = shader.read_bytes()
             self.assertIn(b"castaway_hud_kind", result)
+            self.assertIn(b"ui_adaptive", shader_result)
+            self.assertIn(b"depth_ui >= 0xFE00u", shader_result)
             self.assertIn(b"g_castaway_wide.load", system.read_bytes())
             runtime.prepare(root)
             self.assertEqual(result, gs.read_bytes())
+            self.assertEqual(shader_result, shader.read_bytes())
             gs.write_bytes(result + b"\n// alterado\n")
             with self.assertRaises(RuntimeError):
                 runtime.prepare(root)

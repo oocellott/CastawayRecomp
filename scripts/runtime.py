@@ -7,6 +7,40 @@ import tempfile
 
 # O perfil é definido por processo. A opção explícita PS2_GPU_BACKEND continua prioritária.
 CHANGES = {
+    "gs/gpu/gs.wgsl": (
+        "ad4ff4e6b74f0631977a89d77e3d983b075e9f74f250f7170877ccd0d0a8aca0",
+        [
+            ("fn shade_at(p: u32, s: Setup, x: i32, y: i32, k: u32, px: f32, py: f32) {",
+             """fn shade_at(p: u32, s: Setup, x: i32, y: i32, k: u32, sample_x: f32, sample_y: f32) {
+    var px = sample_x;
+    var py = sample_y;
+    let kind_ui = data[p + 1u] & 0xFFu;
+    let depth_ui = data[p + 24u];
+    let flat_ui = kind_ui == 1u || (kind_ui == 0u && fat(p + 25u) == 0.0 && fat(p + 26u) == 0.0);
+    // Indexed, flat UI pieces can expose thin seams between atlas tiles at higher scales.
+    // Use native pixel coverage for these pieces while retaining interior texture detail.
+    if (SCALE > 1u && flat_ui && (data[p + 1u] & 0x100u) == 0u &&
+        depth_ui >= 0xFE00u && depth_ui <= 0xFFFFu && has(s, F_TME) &&
+        (s.tpsm == 0x13u || s.tpsm == 0x14u)) {
+        px = f32(x);
+        py = f32(y);
+    }
+"""),
+            ("            if (rect && EDGE_CLAMP && !upscaled_source) {",
+             """            // Blend back to subpixel texture coordinates away from rectangle edges.
+            let ui_adaptive = SCALE > 1u && rect && !upscaled_source &&
+                data[p + 24u] >= 0xFE00u && data[p + 24u] <= 0xFFFFu &&
+                (s.tpsm == 0x13u || s.tpsm == 0x14u);
+            if (ui_adaptive) {
+                let ex = min(abs(sample_x - rx0), abs(sample_x - rx1));
+                let ey = min(abs(sample_y - ry0), abs(sample_y - ry1));
+                let centre = 0.5 / f32(SCALE) - 0.5;
+                qx = mix(cx, sample_x + centre, smoothstep(0.0, 1.5, ex));
+                qy = mix(cy, sample_y + centre, smoothstep(0.0, 1.5, ey));
+            }
+            if (rect && EDGE_CLAMP && !upscaled_source) {"""),
+        ],
+    ),
     "gs/gs.cpp": (
         "95560a9d38d8d65e0d8d592020f060b37660dc93411c87078c4fa7d51e7f8b94",
         [
