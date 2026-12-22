@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +35,7 @@ namespace Castaway {
         readonly string work;
         readonly string script;
         readonly string settingsFile;
+        readonly bool installed;
         readonly Viewbox ui;
         readonly RadioButton[] scales = new RadioButton[4];
         readonly Button play, disc;
@@ -54,16 +56,40 @@ namespace Castaway {
             return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
         }
 
-        public Launcher() {
-            var folder = new DirectoryInfo(project);
-            var sibling = Path.GetFullPath(Path.Combine(project, @"..\..\work"));
-            work = folder.Parent != null && folder.Parent.Name.Equals("outputs", StringComparison.OrdinalIgnoreCase)
-                && File.Exists(Path.Combine(sibling, "castaway.local.json")) ? sibling : Path.Combine(project, "local");
-            if (File.Exists(Path.Combine(project,"installed.txt"))) {
-                var root = folder.Parent.FullName;
-                var reference = Path.Combine(root, "work.txt");
-                work = File.Exists(reference) ? File.ReadAllText(reference).Trim() : Path.Combine(root,"local");
+        static void VerifyPayload(string project, bool installed) {
+            using (var stream = Resource("Payload.sha256"))
+            using (var reader = new StreamReader(stream, Encoding.UTF8)) {
+                string line;
+                while ((line = reader.ReadLine()) != null) {
+                    var parts = line.Split('|');
+                    if (parts.Length != 2) throw new InvalidDataException("Manifesto do launcher inválido.");
+                    string relative = !installed && parts[1] == "scripts/PathGuard.cs" ? "launcher/PathGuard.cs" : parts[1];
+                    string path = Path.Combine(project, relative.Replace('/', Path.DirectorySeparatorChar));
+                    using (var sha = SHA256.Create())
+                    using (var file = File.OpenRead(path)) {
+                        string actual = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
+                        if (!String.Equals(actual, parts[0], StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("Arquivo do launcher alterado: " + parts[1] + ". Reinstale o launcher.");
+                    }
+                }
             }
+        }
+
+        public Launcher() {
+            PathGuard.CheckDirectory(project);
+            installed = File.Exists(Path.Combine(project,"installed.txt"));
+            var folder = new DirectoryInfo(project);
+            if (installed) {
+                PathGuard.CheckTree(project);
+                work = Path.Combine(folder.Parent.FullName,"local-seguro");
+            } else {
+                foreach (string part in new[] { "scripts", "config", "idiomas", "launcher" })
+                    PathGuard.CheckTree(Path.Combine(project, part));
+                work = Path.Combine(project, "local-seguro");
+            }
+            VerifyPayload(project, installed);
+            PathGuard.EnsureDirectory(work);
+            PathGuard.CheckDirectory(work);
             script = Path.Combine(project, @"scripts\castaway.ps1");
             settingsFile = Path.Combine(work, "launcher.local.json");
 #if LAUNCHER_TEST
@@ -138,6 +164,7 @@ namespace Castaway {
 
         T Read<T>(string file) where T : class, new() {
             if (File.Exists(file)) {
+                PathGuard.CheckFile(file);
                 try { return json.Deserialize<T>(File.ReadAllText(file)) ?? new T(); }
                 catch (Exception) { /* Preferências inválidas não impedem a abertura da janela. */ }
             }
@@ -173,7 +200,8 @@ namespace Castaway {
             if (!mustSave) return;
             var temp = settingsFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try {
-                Directory.CreateDirectory(Path.GetDirectoryName(settingsFile));
+                PathGuard.EnsureDirectory(Path.GetDirectoryName(settingsFile));
+                if (File.Exists(settingsFile)) PathGuard.CheckFile(settingsFile);
                 File.WriteAllText(temp, json.Serialize(new Preferences { escala = ScaleValue(), telaCheia = Full, idioma = LanguageCode }));
                 if (File.Exists(settingsFile)) File.Replace(temp, settingsFile, null);
                 else File.Move(temp, settingsFile);
@@ -260,8 +288,17 @@ namespace Castaway {
 
         async Task Play(bool prepare = false) {
             if (busy || modal.IsVisible) return;
-            if (File.Exists(Path.Combine(project, "installed.txt")) && File.Exists(Path.Combine(project, @"..\work.txt")) && !Directory.Exists(work)) {
-                Dialog("Dados indisponíveis", "A pasta de trabalho vinculada não está disponível. Reconecte a unidade ou restaure a pasta antes de jogar.");
+            try {
+                if (installed) {
+                    PathGuard.CheckTree(project);
+                } else {
+                    foreach (string part in new[] { "scripts", "config", "idiomas", "launcher" })
+                        PathGuard.CheckTree(Path.Combine(project, part));
+                }
+                VerifyPayload(project, installed);
+                PathGuard.CheckDirectory(work);
+            } catch (Exception ex) {
+                Dialog("Pasta recusada", "Não foi possível validar os arquivos locais.\n" + ex.Message);
                 return;
             }
             if (!File.Exists(IsoPath()) && !ChooseIso()) return;
@@ -277,6 +314,7 @@ namespace Castaway {
                 return;
             }
             string problem = null;
+            bool needsRepair = false;
             var recent = new StringBuilder();
             Busy(true);
             try {
@@ -304,7 +342,8 @@ namespace Castaway {
                     await Task.Run(() => process.WaitForExit());
                     if (process.ExitCode != 0) {
                         string log = recent.ToString();
-                        if (log.Contains("Hash da ISO") || log.Contains("Imagem incompat") || log.Contains("ISO SLUS_216.64"))
+                        if (log.Contains("Integridade do ambiente inválida")) needsRepair = true;
+                        else if (log.Contains("Hash da ISO") || log.Contains("Imagem incompat") || log.Contains("ISO SLUS_216.64"))
                             problem = "Escolha a ISO original da edição USA/Canada (SLUS_216.64) em “Localizar a ISO”.";
                         else if (log.Contains("Conflito de compila")) problem = "O jogo está sendo compilado ou a pasta está bloqueada. Aguarde o fim da compilação.";
                         else if (log.Contains("O ELF")) problem = "O executável extraído não corresponde à ISO. Execute Compilar.cmd novamente.";
@@ -323,7 +362,10 @@ namespace Castaway {
                 Activate();
                 RefreshDisc();
             }
-            if (problem != null) Dialog("Não foi possível jogar", problem);
+            if (needsRepair) Dialog("Ambiente alterado",
+                "Os arquivos da compilação não correspondem à verificação anterior. Uma nova preparação preservará o ambiente antigo em quarentena e pode exigir downloads.",
+                "Preparar novamente", async delegate { await Play(true); });
+            else if (problem != null) Dialog("Não foi possível jogar", problem);
             else if (prepare) Dialog("Jogo preparado", "A compilação terminou. Mantenha a ISO conectada para jogar.", "Jogar", async delegate { await Play(); });
         }
 

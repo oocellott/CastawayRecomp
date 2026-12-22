@@ -62,6 +62,7 @@ def verify(arc, code, rules):
         assert report["contagem"].get(key, 0) == n
     assert report["contagem"]["originais_nao_vazios"] == 13343
     print(code, sum(g[3] for g in loc.GROUPS), "entradas conferidas,", counts["adaptados"], "adaptadas")
+    return report
 
 
 def run(source):
@@ -78,7 +79,12 @@ def run(source):
     reject(loc.localize, bytes([arc[0] ^ 1]) + arc[1:], "pt-PT", {})
     reject(loc.localize, arc, "pt-BR", {"entradas": {"0:10365": "Sem botão"}, "palavras": {}})
     verify(arc, "pt-PT", {})
-    verify(arc, "pt-BR", json.loads(loc.BR.read_text("utf-8")))
+    report = verify(arc, "pt-BR", json.loads(loc.BR.read_text("utf-8")))
+    ledger = json.loads((loc.BR.parent / "revisao-final.json").read_text("utf-8"))
+    pending = {f"{group['grupo']}:{n}" for group in report["grupos"] for n in group["revisar"]}
+    assert set(ledger["originais_mantidos"]) == pending
+    assert dict(Counter(ledger["originais_mantidos"].values())) == ledger["contagem"]
+    assert ledger["perfil"] == "SLUS_216.64"
 
 
 if __name__ == "__main__":

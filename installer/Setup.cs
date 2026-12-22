@@ -21,11 +21,12 @@ namespace Castaway {
         static readonly string[] Files = Self.GetManifestResourceNames().Where(n => n.StartsWith("payload/"))
             .Select(n => n.Substring(8)).ToArray();
         string root;
-        readonly string menu, desktop, sibling;
+        readonly string menu, desktop;
         string app { get { return Path.Combine(root, "app"); } }
         const string RegistryPath = @"Software\CastawayRecomp";
         readonly Grid view;
         bool done;
+        string migrationWarning;
 
         T Find<T>(string name) where T : FrameworkElement { return (T)view.FindName(name); }
         Button Button(string name) { return Find<Button>(name); }
@@ -33,13 +34,22 @@ namespace Castaway {
         string Launcher { get { return Path.Combine(app, "Castaway.exe"); } }
         string Link(string folder) { return Path.Combine(folder,"Castaway Recomp.lnk"); }
         string Marker(string folder) { return Path.Combine(folder,"installed.txt"); }
+        static Version ReadVersion(string file) {
+            // Lê o recurso de versão sem carregar o executável no processo.
+            var info = FileVersionInfo.GetVersionInfo(file);
+            return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
+        }
 
         Setup(string target, string programs, string desk) {
             root = target;
             menu = programs;
             desktop = desk;
-            sibling = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\work"));
             bool installed = File.Exists(Marker(app));
+            bool unsafeExisting = false;
+            if (installed) {
+                try { PathGuard.CheckTree(app); }
+                catch (Exception) { installed = false; unsafeExisting = true; }
+            }
             Title = "Castaway Recomp";
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ResizeMode = ResizeMode.NoResize;
@@ -55,8 +65,11 @@ namespace Castaway {
                 Find<Image>("Island").Source = bitmap;
             }
             Find<TextBlock>("Version").Text = "INSTALAÇÃO     /     v" + Build.ToString(3);
-            Find<TextBlock>("Title").Text = installed ? "Atualizar ou reparar o launcher" : "Instalar para este usuário";
-            Find<TextBlock>("Info").Text = installed ? "O instalador preserva seus saves, a compilação local e as preferências." :
+            Find<TextBlock>("Title").Text = unsafeExisting ? "Escolha uma pasta privada" :
+                installed ? "Atualizar ou reparar o launcher" : "Instalar para este usuário";
+            Find<TextBlock>("Info").Text = unsafeExisting ?
+                "A instalação anterior tem permissões inseguras. Escolha outra pasta. Os dados antigos serão preservados." :
+                installed ? "O instalador preserva seus saves e as preferências." :
                 "O jogo não está incluído. Use sua ISO USA/Canada de PS2. A primeira compilação precisa de internet e pode levar vários minutos.";
             Find<TextBox>("Dest").Text = root;
             Find<TextBox>("Dest").IsReadOnly = installed;
@@ -72,12 +85,6 @@ namespace Castaway {
             if (installed) {
                 Option("Desktop").IsChecked = File.Exists(Link(desktop));
                 Button("Remove").Visibility = Visibility.Visible;
-            } else if (!File.Exists(Path.Combine(root,"work.txt")) && !Directory.Exists(Path.Combine(root,"local"))
-                && File.Exists(Path.Combine(sibling,"castaway.local.json"))
-                && File.Exists(Path.Combine(sibling,@"ps2-native-recomp-main\build\native-castaway\ps2run.exe"))) {
-                Option("Reuse").Visibility = Visibility.Visible;
-                Option("Reuse").ToolTip = sibling;
-                Option("Reuse").IsChecked = true;
             }
             Button("Next").Content = installed ? "Atualizar" : "Instalar";
             Button("Next").Click += delegate {
@@ -117,10 +124,11 @@ namespace Castaway {
                 done = true;
                 Find<TextBox>("Dest").IsReadOnly = true;
                 Button("Browse").IsEnabled = false;
-                Option("Desktop").Visibility = Option("Reuse").Visibility = Button("Remove").Visibility = Visibility.Collapsed;
+                Option("Desktop").Visibility = Button("Remove").Visibility = Visibility.Collapsed;
                 Find<TextBlock>("Title").Text = remove ? "Launcher removido" : "Tudo pronto para jogar";
                 Find<TextBlock>("Info").Text = remove ? "Os dados locais foram preservados." :
-                    "Abra o Castaway Recomp pelo menu Iniciar. Para procurar novas versões, clique em Buscar atualizações no launcher.";
+                    "Abra o Castaway Recomp pelo menu Iniciar. A compilação será preparada na pasta privada." +
+                    (migrationWarning == null ? "" : "\n" + migrationWarning);
                 Button("Next").Content = "Abrir launcher";
                 if (remove) Button("Next").Visibility = Visibility.Collapsed;
                 Button("Cancel").Content = "Fechar";
@@ -148,46 +156,77 @@ namespace Castaway {
         }
 
         static void Clean(string dir) {
-            // Remove apenas os arquivos conhecidos do pacote. Conserva qualquer outro conteúdo.
+            PathGuard.CheckTree(dir);
+            // Remove apenas arquivos conhecidos após conferir a árvore inteira.
             foreach (var name in Files) File.Delete(Path.Combine(dir,name));
             File.Delete(Path.Combine(dir,"installed.txt"));
-            foreach (var name in new[] {"config","scripts","idiomas",""}) {
+            foreach (var name in new[] {"config","scripts","idiomas","tests",""}) {
                 var path = Path.Combine(dir,name);
                 if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any()) Directory.Delete(path);
             }
         }
 
+        void MigrateData() {
+            string secure = Path.Combine(root, "local-seguro");
+            PathGuard.EnsureDirectory(secure);
+            PathGuard.CheckWorkspace(secure);
+            string migrated = Path.Combine(secure, "migration-v1.txt");
+            if (File.Exists(migrated)) return;
+            try {
+                string legacy = Path.Combine(root, "local");
+                string reference = Path.Combine(root, "work.txt");
+                if (File.Exists(reference)) {
+                    PathGuard.CheckFile(reference);
+                    legacy = File.ReadAllText(reference).Trim();
+                }
+                if (Directory.Exists(legacy)) {
+                    PathGuard.CheckDirectory(legacy);
+                    foreach (string name in new[] { "launcher.local.json", "video.local.json", "leitura.local.json",
+                        @"saves\SLUS-21664\castaway.ps2" }) {
+                        string source = Path.Combine(legacy, name);
+                        string target = Path.Combine(secure, name);
+                        if (!File.Exists(source) || File.Exists(target)) continue;
+                        PathGuard.CheckFile(source);
+                        long limit = name.EndsWith(".ps2", StringComparison.OrdinalIgnoreCase) ? 32 * 1024 * 1024 : 65536;
+                        if (new FileInfo(source).Length > limit) throw new IOException("Arquivo local grande demais.");
+                        PathGuard.EnsureDirectory(Path.GetDirectoryName(target));
+                        File.Copy(source, target, false);
+                    }
+                }
+                File.WriteAllText(migrated, "1");
+            } catch (Exception) {
+                migrationWarning = "Não foi possível copiar todos os dados antigos com segurança. A pasta anterior foi preservada.";
+            }
+        }
+
         void Apply(bool remove) {
-            Directory.CreateDirectory(root);
+            PathGuard.EnsureDirectory(root);
+            if (Directory.Exists(app)) PathGuard.CheckTree(app);
             bool old = File.Exists(Marker(app));
             if (Directory.Exists(app) && !old) throw new IOException("Há uma pasta app desconhecida no destino. Os arquivos foram preservados.");
-            if (!remove && old && File.Exists(Launcher) && AssemblyName.GetAssemblyName(Launcher).Version > Build)
+            if (!remove && old && File.Exists(Launcher) && ReadVersion(Launcher) > Build)
                 throw new IOException("Já existe uma versão mais nova instalada.");
             var stage = Path.Combine(root, "new-" + Guid.NewGuid().ToString("N"));
             var backup = Path.Combine(root, "old-" + Guid.NewGuid().ToString("N"));
             if (!remove) {
+                MigrateData();
                 foreach (var name in Files) {
                     var path = Path.Combine(stage,name);
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     using (var data = Self.GetManifestResourceStream("payload/" + name))
                     using (var output = File.Open(path,FileMode.CreateNew)) data.CopyTo(output);
                 }
-                if (AssemblyName.GetAssemblyName(Path.Combine(stage,"Castaway.exe")).Version != Build)
+                if (ReadVersion(Path.Combine(stage,"Castaway.exe")) != Build)
                     throw new InvalidDataException("O launcher e o instalador têm versões diferentes.");
                 File.WriteAllText(Marker(stage),Build.ToString(3));
             }
-            bool moved = false, added = false, linked = false;
+            bool moved = false, added = false;
             bool hadMenu = File.Exists(Link(menu)), hadDesktop = File.Exists(Link(desktop));
-            var reference = Path.Combine(root, "work.txt");
             try {
                 if (old) { Directory.Move(app,backup); moved = true; }
                 if (!remove) {
                     Directory.Move(stage,app);
                     added = true;
-                    if (Option("Reuse").IsChecked == true && !File.Exists(reference)) {
-                        File.WriteAllText(reference,sibling);
-                        linked = true;
-                    }
                 }
                 Shortcut(menu,!remove);
                 Shortcut(desktop,!remove && Option("Desktop").IsChecked == true);
@@ -199,7 +238,6 @@ namespace Castaway {
             } catch {
                 if (added) Directory.Move(app,stage);
                 if (moved) Directory.Move(backup,app);
-                if (linked) File.Delete(reference);
                 Shortcut(menu,hadMenu);
                 Shortcut(desktop,hadDesktop);
                 throw;
@@ -225,11 +263,20 @@ namespace Castaway {
                 png.Frames.Add(BitmapFrame.Create(screen));
                 using (var file = File.Create(Path.Combine(dir,"setup.png"))) png.Save(file);
                 var custom = Path.Combine(dir, "Disco alternativo", "Castaway Recomp");
+                var legacy = Path.Combine(custom, "local");
+                Directory.CreateDirectory(Path.Combine(legacy, @"saves\SLUS-21664"));
+                File.WriteAllText(Path.Combine(legacy, @"saves\SLUS-21664\castaway.ps2"), "save de teste");
+                File.WriteAllText(Path.Combine(legacy, "launcher.local.json"), "{}");
+                File.WriteAllText(Path.Combine(legacy, "nao-copiar.ps1"), "teste");
                 setup.Find<TextBox>("Dest").Text = custom;
                 setup.Change(false);
                 if (!String.Equals(setup.root,custom,StringComparison.OrdinalIgnoreCase) || !File.Exists(setup.Launcher))
                     throw new Exception("Destino personalizado");
                 if (!File.Exists(setup.Launcher) || !File.Exists(setup.Link(setup.menu)) || !File.Exists(setup.Link(setup.desktop))) throw new Exception("Atalhos");
+                var secure = Path.Combine(custom, "local-seguro");
+                if (File.ReadAllText(Path.Combine(secure, @"saves\SLUS-21664\castaway.ps2")) != "save de teste" ||
+                    !File.Exists(Path.Combine(secure, "launcher.local.json")) ||
+                    File.Exists(Path.Combine(secure, "nao-copiar.ps1"))) throw new Exception("Migração");
                 var data = Directory.CreateDirectory(Path.Combine(dir,"local","saves")).FullName;
                 var flag = Path.Combine(data,"test.txt");
                 File.WriteAllText(flag,"teste");

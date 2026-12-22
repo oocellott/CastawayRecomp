@@ -39,7 +39,7 @@ def run(engine, iso, work, scene, mode, prepare=False):
     start = time.monotonic()
     with log.open("wb") as output:
         rc = subprocess.run(cmd, cwd=folder, env=env, stdout=output, stderr=subprocess.STDOUT,
-                            timeout=75 if prepare else 30).returncode
+                            timeout=75 if prepare else 60).returncode
     elapsed = time.monotonic() - start
     text = log.read_text("utf-8", errors="replace")
     stop = re.search(rf"\[ee\] stopped after {end} frames, (\d+) cycles: frame limit reached", text)

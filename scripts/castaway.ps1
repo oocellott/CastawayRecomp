@@ -20,6 +20,10 @@ $ErrorActionPreference = 'Stop'
 $prepareOnly = $Action -eq 'Prepare'
 if ($prepareOnly) { $Action = 'Build' }
 Remove-Item Env:\CASTAWAY_TEXT -ErrorAction SilentlyContinue
+# Evita que opções herdadas redirecionem o compilador ou os caches do runtime.
+foreach ($variable in @('PS2_VU_CXX','CXX','CC','CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','INCLUDE','LIB','CXXFLAGS','CPPFLAGS','LDFLAGS','PS2_VU_LIVE','PS2_EE_LIVE','PS2_IOP_LIVE')) {
+    Remove-Item -LiteralPath "Env:\$variable" -ErrorAction SilentlyContinue
+}
 if ($PSBoundParameters.ContainsKey('Escala')) {
     # Só afeta este processo. As opções manuais do Jogar.cmd continuam disponíveis.
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
@@ -39,15 +43,36 @@ function Get-CastawaySha256([string]$Path) {
     } finally { $sha.Dispose() }
 }
 $project = Split-Path -Parent $PSScriptRoot
-$profileData = Get-Content -LiteralPath (Join-Path $project 'config\SLUS-21664.json') -Raw | ConvertFrom-Json
-if (!$WorkDir) {
-    $sibling = [IO.Path]::GetFullPath((Join-Path $project '..\..\work'))
-    if ((Split-Path (Split-Path $project) -Leaf) -eq 'outputs' -and (Test-Path "$sibling\castaway.local.json")) {
-        $WorkDir = $sibling
+$installedMode = Test-Path -LiteralPath (Join-Path $project 'installed.txt')
+    if ($installedMode) {
+        Add-Type -Path (Join-Path $PSScriptRoot 'PathGuard.cs')
+        [Castaway.PathGuard]::CheckTree($project)
+        $secureWork = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $project) 'local-seguro'))
     } else {
-        $WorkDir = Join-Path $project 'local'
+        Add-Type -Path (Join-Path $project 'launcher\PathGuard.cs')
+        foreach ($part in @('scripts','config','idiomas','launcher')) { [Castaway.PathGuard]::CheckTree((Join-Path $project $part)) }
+        if ($Action -eq 'Test') { [Castaway.PathGuard]::CheckTree((Join-Path $project 'tests')) }
+        $secureWork = if ($WorkDir) { [IO.Path]::GetFullPath($WorkDir) } else {
+            [IO.Path]::GetFullPath((Join-Path $project 'local-seguro'))
+        }
     }
-}
+    if ($installedMode -and $WorkDir -and ![string]::Equals([IO.Path]::GetFullPath($WorkDir).TrimEnd([IO.Path]::DirectorySeparatorChar), $secureWork,
+        [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'A instalação usa somente a pasta de trabalho privada.'
+    }
+    [Castaway.PathGuard]::EnsureDirectory($secureWork)
+    [Castaway.PathGuard]::CheckWorkspace($secureWork)
+    $workspaceMarker = Join-Path $secureWork 'workspace-security-v1.txt'
+    if (!(Test-Path -LiteralPath $workspaceMarker)) {
+        if (Test-Path -LiteralPath (Join-Path $secureWork 'ps2-native-recomp-main')) {
+            throw 'Ambiente antigo sem verificação. Escolha uma nova pasta privada com -WorkDir.'
+        }
+        [IO.File]::WriteAllText($workspaceMarker, '1')
+    } elseif ((Get-Content -LiteralPath $workspaceMarker -Raw).Trim() -ne '1') {
+        throw 'Marcador de segurança inválido. Preserve os dados e escolha outra pasta privada.'
+    }
+    $WorkDir = $secureWork
+$profileData = Get-Content -LiteralPath (Join-Path $project 'config\SLUS-21664.json') -Raw | ConvertFrom-Json
 $cache = [IO.Path]::GetFullPath($WorkDir)
 $state = Join-Path $cache 'castaway.local.json'
 $engine = Join-Path $cache 'ps2-native-recomp-main'
@@ -99,11 +124,7 @@ if ($Video -eq 'Original') {
 $lockFile = Join-Path $cache 'build.lock'
 try {
     # O processo mantém o arquivo aberto até a saída. O Windows libera o bloqueio até em caso de falha.
-    if ($Action -eq 'Build') {
-        $buildLock = [IO.File]::Open($lockFile,'OpenOrCreate','ReadWrite','None')
-    } else {
-        $buildLock = [IO.File]::Open($lockFile,'OpenOrCreate','Read','Read')
-    }
+    $buildLock = [IO.File]::Open($lockFile,'OpenOrCreate','ReadWrite','None')
 } catch { throw "Conflito de compilação ou acesso negado em $lockFile. $($_.Exception.Message)" }
 $sequence = @('--press','1080:start:15','--press','1380:cross:8','--press','1740:cross:8','--press','2040:cross:8')
 
@@ -117,7 +138,7 @@ function Install-Engine {
     $revision = $profileData.upstream
     $zip = Join-Path $cache 'pinned.zip'
     if (!(Test-Path -LiteralPath $zip)) {
-        & curl.exe -fLsS --retry 2 "https://codeload.github.com/exoteric33/ps2-native-recomp/zip/$revision" -o "$zip.part"
+        & (Join-Path ([Environment]::SystemDirectory) 'curl.exe') -fLsS --retry 2 "https://codeload.github.com/exoteric33/ps2-native-recomp/zip/$revision" -o "$zip.part"
         Assert-ExitCode 'Download do recompilador'
         if ((Get-CastawaySha256 "$zip.part") -ne $profileData.archiveSha256) { throw 'Download do recompilador incompleto.' }
         Move-Item -LiteralPath "$zip.part" -Destination $zip
@@ -127,14 +148,76 @@ function Install-Engine {
     }
     if (!(Test-Path -LiteralPath $engine)) {
         $null = New-Item -ItemType Directory -Path $engine
-        & tar.exe -xf $zip --strip-components 1 -C $engine
+        & (Join-Path ([Environment]::SystemDirectory) 'tar.exe') -xf $zip --strip-components 1 -C $engine
         Assert-ExitCode 'Extração do recompilador'
     }
     if (!(Test-Path -LiteralPath "$engine\scripts\port.sh")) { throw 'Pasta do recompilador incompleta.' }
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$engine\scripts\portable.ps1"
+    # O PowerShell 5 pode falhar ao carregar Get-FileHash automaticamente.
+    # Importe o módulo do Windows antes de executar o instalador da ferramenta.
+    $env:CASTAWAY_PORTABLE_SCRIPT = Join-Path $engine 'scripts\portable.ps1'
+    $bootstrap = 'Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1" -ErrorAction Stop; & $env:CASTAWAY_PORTABLE_SCRIPT; if (!$?) { exit 1 }; exit 0'
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
+    try {
+        & (Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe') -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encoded
+    } finally { Remove-Item Env:\CASTAWAY_PORTABLE_SCRIPT -ErrorAction SilentlyContinue }
     Assert-ExitCode 'Configuração do compilador'
-    & "$tools\python\python.exe" -X utf8 -I "$project\scripts\runtime.py" $engine
+    & "$tools\python\python.exe" -B -X utf8 -I "$project\scripts\runtime.py" $engine
     Assert-ExitCode 'Ajustes do runtime'
+}
+if (Test-Path -LiteralPath $engine) {
+    $fingerprintFile = Join-Path $cache $(if ($Action -eq 'Build') { 'engine-integrity.sha256' } else { 'runtime-integrity.sha256' })
+    $valid = $false
+    if (Test-Path -LiteralPath $fingerprintFile) {
+        $expected = (Get-Content -LiteralPath $fingerprintFile -Raw).Trim()
+        if ($expected -match '\A[0-9A-Fa-f]{64}\z') {
+            try {
+                $actual = if ($Action -eq 'Build') { [Castaway.PathGuard]::EngineFingerprint($engine) } else { [Castaway.PathGuard]::RuntimeFingerprint($engine) }
+                $valid = $actual -eq $expected
+            } catch { $valid = $false }
+        }
+    }
+    if (!$valid) {
+        if ($Action -ne 'Build') { throw 'Integridade do ambiente inválida. Prepare o jogo novamente.' }
+        [Castaway.PathGuard]::CheckTree($engine)
+        $quarantine = Join-Path $cache ('quarantine-' + [Guid]::NewGuid().ToString('N'))
+        [IO.Directory]::Move($engine, $quarantine)
+        foreach ($name in @('engine-integrity.sha256','runtime-integrity.sha256','live-integrity.sha256')) {
+            $old = Join-Path $cache $name
+            if (Test-Path -LiteralPath $old) { [IO.File]::Move($old, "$quarantine-$name") }
+        }
+        Write-Warning "Ambiente anterior preservado em $quarantine. Será feita uma nova preparação."
+    }
+}
+$liveManifest = Join-Path $cache 'live-integrity.sha256'
+if (Test-Path -LiteralPath $engine) {
+    $liveValid = $false
+    if (Test-Path -LiteralPath $liveManifest) {
+        $expectedLive = (Get-Content -LiteralPath $liveManifest -Raw).Trim()
+        if ($expectedLive -match '\A[0-9A-Fa-f]{64}\z') {
+            try { $liveValid = [Castaway.PathGuard]::LiveFingerprint($engine) -eq $expectedLive }
+            catch { $liveValid = $false }
+        }
+    }
+    if (!$liveValid) {
+        if ($Action -ne 'Build') { throw 'Integridade do ambiente inválida. Prepare o jogo novamente.' }
+        # Preserva os dados divergentes sem reutilizar código gerado não verificado.
+        [Castaway.PathGuard]::CheckTree($game)
+        $quarantineLive = Join-Path $cache ('quarantine-live-' + [Guid]::NewGuid().ToString('N'))
+        [Castaway.PathGuard]::EnsureDirectory($quarantineLive)
+        foreach ($name in @('vu1-live','ee-live','overlays','entries.txt')) {
+            $item = Join-Path $game $name
+            $destination = Join-Path $quarantineLive $name
+            if ([IO.Directory]::Exists($item)) { [IO.Directory]::Move($item, $destination) }
+            elseif ([IO.File]::Exists($item)) { [IO.File]::Move($item, $destination) }
+        }
+        Write-Warning "Cache anterior preservado em $quarantineLive."
+    }
+}
+if ($Action -ne 'Build') {
+    $env:Path = [Environment]::SystemDirectory
+}
+if ($Action -eq 'Build') {
+    $env:Path = "$tools\llvm-mingw\bin;$tools\cmake\bin;$tools\ninja;$tools\python;$tools\mingit\cmd;$tools\mingit\usr\bin;$tools\busybox;$env:SystemRoot\System32"
 }
 if ($Action -eq 'Build') {
     if (Test-Path -LiteralPath $exe) {
@@ -172,31 +255,38 @@ if ($Action -eq 'Build') {
     if (!(Select-String -LiteralPath "$game\explore.log" -Pattern "stopped after $Frames frames, .*frame limit reached" -Quiet)) {
         Write-Warning 'A última exploração terminou antes do limite. Confira o log e execute Testar.cmd.'
     }
+    $fingerprint = [Castaway.PathGuard]::EngineFingerprint($engine)
+    [IO.File]::WriteAllText((Join-Path $cache 'engine-integrity.sha256'), $fingerprint)
+    [IO.File]::WriteAllText((Join-Path $cache 'runtime-integrity.sha256'), [Castaway.PathGuard]::RuntimeFingerprint($engine))
+    [IO.File]::WriteAllText($liveManifest, [Castaway.PathGuard]::LiveFingerprint($engine))
     Remove-Item -LiteralPath $pending
     if (!$prepareOnly) { & "$project\launcher\build.ps1" }
     exit 0
 }
+$compiler = Join-Path $tools 'llvm-mingw\bin\clang++.exe'
+if (!(Test-Path -LiteralPath $compiler)) { throw 'Compilador verificado ausente. Prepare o jogo novamente.' }
+$env:PS2_VU_CXX = $compiler
 if ($Idioma -ne 'en-US') {
     if ($Transicoes -or $Desempenho) {
         throw 'Os testes com estados de referência usam o idioma original. Use Testar.cmd -Idioma pt-BR para testar desde o início.'
     }
     $languageDir = Join-Path $cache 'idiomas'
     $Idioma = if ($Idioma -eq 'pt-BR') { 'pt-BR' } else { 'pt-PT' }
-    & "$tools\python\python.exe" -I -X utf8 "$project\scripts\idiomas.py" $source $languageDir $Idioma
+    & "$tools\python\python.exe" -B -I -X utf8 "$project\scripts\idiomas.py" $source $languageDir $Idioma
     Assert-ExitCode 'Preparação do idioma'
     $env:CASTAWAY_TEXT = Join-Path $languageDir "$Idioma.bin"
 }
 if ($Action -eq 'Test') {
     if ($Transicoes) {
-        & "$tools\python\python.exe" -X utf8 -I "$project\tests\transicoes.py" --engine $engine --iso $source
+        & "$tools\python\python.exe" -B -X utf8 -I "$project\tests\transicoes.py" --engine $engine --iso $source
         exit $LASTEXITCODE
     }
     if ($Desempenho) {
-        & "$tools\python\python.exe" -X utf8 -I "$project\tests\bench.py" --engine $engine --iso $source --repeat $Repeticoes
+        & "$tools\python\python.exe" -B -X utf8 -I "$project\tests\bench.py" --engine $engine --iso $source --repeat $Repeticoes
         exit $LASTEXITCODE
     }
     if ($Ilha) { $sequence = @('--island') }
-    & "$tools\python\python.exe" -X utf8 -I "$project\tests\boot.py" --engine $engine --iso $source --frames $Frames --every 240 @sequence
+    & "$tools\python\python.exe" -B -X utf8 -I "$project\tests\boot.py" --engine $engine --iso $source --frames $Frames --every 240 @sequence
     exit $LASTEXITCODE
 }
 $save = Join-Path $cache 'saves\SLUS-21664'
@@ -213,11 +303,24 @@ if ($env:CASTAWAY_DISC -eq 'ram') {
 }
 $null = New-Item -ItemType Directory -Path $save -Force
 if (!(Test-Path -LiteralPath "$save\castaway.ps2")) {
-    & "$tools\python\python.exe" -X utf8 -I "$engine\scripts\mcformat.py" "$save\castaway.ps2"
+    & "$tools\python\python.exe" -B -X utf8 -I "$engine\scripts\mcformat.py" "$save\castaway.ps2"
     Assert-ExitCode 'Criação do cartão virtual'
 }
 Push-Location -LiteralPath $game
 try {
-    & $exe $elf --disc $source --window --no-record --game-dir $game --memcard "$save\castaway.ps2" --quick-dir $save @windowOptions
-    Assert-ExitCode 'Execução'
+    # O executável gráfico pode retornar imediatamente ao PowerShell.
+    # Aguarde sua saída antes de selar o cache e liberar o bloqueio.
+    $arguments = @("`"$elf`"", '--disc', "`"$source`"", '--window', '--no-record',
+        '--game-dir', "`"$game`"", '--memcard', "`"$save\castaway.ps2`"",
+        '--quick-dir', "`"$save`"") + $windowOptions
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = $exe
+    $start.Arguments = $arguments -join ' '
+    $start.UseShellExecute = $false
+    $process = [Diagnostics.Process]::Start($start)
+    try {
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { throw "Execução falhou (código $($process.ExitCode)). Consulte os logs em $save." }
+    } finally { $process.Dispose() }
+    [IO.File]::WriteAllText($liveManifest, [Castaway.PathGuard]::LiveFingerprint($engine))
 } finally { Pop-Location }

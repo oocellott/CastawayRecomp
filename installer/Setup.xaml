@@ -37,7 +37,6 @@
       <Button x:Name="Browse" Grid.Column="1" Content="Procurar…" Margin="8,0,0,0" Height="36"/>
     </Grid>
     <CheckBox x:Name="Desktop" Content="Criar atalho na área de trabalho" IsChecked="True"/>
-    <CheckBox x:Name="Reuse" Content="Usar o jogo compilado e os saves desta pasta de trabalho" Visibility="Collapsed"/>
   </StackPanel>
   <Button x:Name="Remove" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="30,0,0,24" Content="Remover" Visibility="Collapsed"/>
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,30,24">

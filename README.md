@@ -12,7 +12,10 @@ Este é um projeto experimental e independente, sem vínculo com a Electronic Ar
 
 **Atualização** • Clique em **Buscar atualizações** para consultar a última versão estável no GitHub. Quando uma versão mais nova estiver disponível, abra o link oferecido, baixe o instalador, feche o launcher e execute a atualização. A consulta é manual. Nenhum instalador é executado pelo botão.
 
-**Dados e remoção** • O padrão é `%LOCALAPPDATA%\Programs\CastawayRecomp`. A pasta `app` contém o launcher e a pasta vizinha `local` guarda a compilação, os saves e as preferências. O instalador lembra o destino para atualizações. Se você optar por reutilizar um ambiente existente, mantenha a pasta vinculada. Para desinstalar, abra o instalador de novo e clique em **Remover**. Ele preserva os dados. Para mudar uma instalação existente de disco, remova o launcher primeiro e mantenha uma cópia da pasta `local` antes de reinstalar.
+**Dados e remoção** • O padrão é `%LOCALAPPDATA%\Programs\CastawayRecomp`. A pasta `app` contém o launcher e `local-seguro` guarda a compilação, os saves e as preferências. O instalador lembra o destino para atualizações. Escolha uma pasta local com permissões privadas do Windows. Para desinstalar, abra o instalador e clique em **Remover**. Ele preserva os dados.
+
+
+Na atualização de uma instalação anterior, saves e preferências são copiados quando as permissões permitem. A compilação antiga permanece na pasta anterior e será preparada novamente. Localize a ISO outra vez no launcher. Se a migração avisar sobre permissões inseguras, mantenha a pasta antiga e copie o cartão `saves\SLUS-21664\castaway.ps2` depois de conferir suas permissões. Instalações inseguras exigem outro destino privado.
 
 ## Abrir a partir do projeto compilado
 
@@ -86,7 +89,7 @@ Na raiz do projeto, execute `powershell.exe -NoProfile -ExecutionPolicy Bypass -
 
 Use uma pasta de caminho curto, por exemplo `C:\Projetos\CastawayRecomp`. Arraste a ISO sobre **Compilar.cmd**. A primeira execução baixa o código do recompilador, as ferramentas portáteis e as bibliotecas para Windows. O script verifica a imagem por SHA-256 e mantém a configuração de caminho em `castaway.local.json` na pasta de trabalho. Depois, abra **Castaway.exe**. Se mudar a ISO de lugar, selecione o novo arquivo pelo launcher. A validação acontece ao clicar em **Jogar**.
 
-Nesta instalação, a pasta de trabalho é `..\..\work`, ao lado de `outputs`. Preserve essa pasta junto da instalação. Uma cópia independente do projeto usa `local\` por padrão. Para escolher outra pasta, use o mesmo parâmetro `-WorkDir` em cada chamada do script. As alterações de ambiente e de política de execução valem apenas para os processos iniciados pelos lançadores.
+O projeto usa `local-seguro` como pasta de trabalho padrão. Para escolher outra pasta privada em comandos de desenvolvimento, use o mesmo parâmetro `-WorkDir` em cada chamada. Ambientes antigos sem verificação ficam preservados. Prepare uma nova pasta para usar as verificações de integridade. Consulte [Segurança](SECURITY.md).
 
 ```powershell
 .\Compilar.cmd -Iso "D:\Discos\Castaway.iso" -Jobs 8

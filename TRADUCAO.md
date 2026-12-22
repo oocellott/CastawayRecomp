@@ -27,11 +27,35 @@ Apenas ajustar o idioma do PS2 para português manteve o título em inglês. A a
 | Marcadores de controle incompatíveis | 2 |
 | **Total com original preenchido** | **13.343** |
 
-A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 1.319 entradas mudaram em relação a PT-PT, incluindo 109 lacunas preenchidas. Há 7.369 posições que ainda usam o original por falta de tradução utilizável. Outros textos idênticos ao original também podem estar em inglês.
+A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.789 entradas mudaram em relação a PT-PT, incluindo 6.976 lacunas preenchidas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
+
+O arquivo [revisao-final.json](idiomas/revisao-final.json) registra por posição os motivos para manter o original. A contagem inclui recursos compartilhados e repetições. Ela não comprova a tradução integral da campanha.
 
 Esses números contam posições, inclusive repetições, mensagens de desenvolvimento, nomes próprios, itens de outros jogos e instruções de outras plataformas. Não é possível deduzir uma porcentagem de cobertura da campanha por essa contagem. O critério de comparação não detecta todos os textos incompletos nem todas as frases em inglês.
 
 ## Revisão e testes
+
+A primeira rodada visual com inicialização em PT-BR conferiu o título, o menu, a seleção de cartão, a criação da tripulação, o salvamento e as dicas da praia. As capturas examinadas mostram textos legíveis e os ícones de controle nos avisos. A descrição de profissão possui rolagem. A rodada usou um cartão descartável.
+
+Foram ajustados 26 rótulos de destino para “Ir para:”. A alteração passou na validação das tabelas. A confirmação visual desses rótulos com a versão atual ainda está pendente. Estados rápidos podem restaurar textos antigos da memória. Para validar uma alteração, inicialize com a tradução atual e alcance a tela novamente.
+
+As próximas verificações devem percorrer ações, fabricação, objetivos, diários e viagens nas demais áreas. A cobertura visual ainda é parcial.
+
+A revisão complementar adaptou rótulos internos legíveis e mensagens provisórias. Esses rótulos não substituem o conteúdo ausente. As 502 posições preservadas estão registradas em [revisao-final.json](idiomas/revisao-final.json). A próxima etapa é conferir as telas da campanha em jogo.
+
+A rodada final revisou rótulos de catálogo, textos de objetivos, mensagens, nomes de locais e menus. Foram preenchidas 2.396 das 3.002 lacunas da rodada anterior. O registro de revisão conserva as exceções e distingue os textos ainda sem adaptação. A revisão visual de todas as telas da campanha continua pendente.
+
+A rodada seguinte acrescentou traduções de menus de ações, mensagens, objetivos e desejos. Também revisou descrições de objetos, cargos e perfis nas tabelas compartilhadas. Muitos desses recursos pertencem a outros jogos da série e podem não aparecer em Castaway. As tabelas passaram pela validação automática e o menu foi conferido em uma inicialização curta. A revisão visual dos novos textos em suas telas ainda está pendente.
+
+A rodada ampliada revisou nomes de receitas, descrições de alimentos, mensagens repetidas, objetivos e desejos sociais, de carreira e de habilidades. Foram corrigidas também algumas descrições de objetivos e termos inconsistentes. Parte desses textos pertence a recursos genéricos da edição. A validação das tabelas e uma inicialização curta passaram. A revisão visual desta rodada em todas as telas da campanha continua pendente.
+
+A rodada seguinte revisou mensagens de objetivos, transporte, criação de Sims, controles de construção e textos de desejos. Traduções foram reaproveitadas em entradas com o mesmo texto após remover indicações provisórias e normalizar espaços, quando os marcadores coincidiram. Parte dos desejos pertence a recursos genéricos da edição. A inicialização curta e a validação das tabelas passaram. A revisão visual desses novos textos em suas telas ainda está pendente.
+
+A rodada mais recente acrescentou a revisão de objetos, móveis, abrigos, materiais, roupas, revestimentos e textos da criação de refeições. Foram adaptadas também mensagens de salvamento. Parte dessas entradas pertence a catálogos e recursos genéricos da edição. A inicialização curta carregou os seis blocos e exibiu o menu em PT-BR. A leitura visual dos novos textos em seus respectivos contextos ainda está pendente.
+
+A revisão local inclui dicas de sobrevivência antes marcadas como provisórias, mensagens de objetivos, planos e necessidades das ilhas posteriores, além de descrições de roupas, abrigos, fogueiras e materiais de fabricação. O lote passou pela validação de marcadores e tamanho das tabelas. Uma inicialização curta confirmou o carregamento dos seis blocos e a exibição do menu em PT-BR. As novas descrições ainda precisam de conferência em jogo. A revisão visual da campanha cobre a chegada à selva.
+
+A revisão da selva conferiu a mensagem de conclusão da exploração e a interação de viagem. O texto de destino agora usa “Ir para:”. Foram ajustadas também mensagens de objetivos e ferramentas da ilha. A chegada à selva e a janela de conclusão foram verificadas em execução com cartão descartável. Os textos das ilhas posteriores ainda precisam de revisão em jogo.
 
 A primeira revisão priorizou menus, mensagens do cartão de memória, criação da tripulação, profissões, ações, inventário, tutorial, objetivos e diários das ilhas. A adaptação combina um glossário com substituições específicas para cada contexto. Os textos mais longos, especialmente os diários e as mensagens das outras ilhas, ainda precisam de leitura dentro do jogo.
 
@@ -46,7 +70,7 @@ Edite [idiomas/pt-BR.json](idiomas/pt-BR.json) em UTF-8. As chaves de `entradas`
 
 Preserve códigos de botão como `<BUTTON_04>`, variáveis como `<#>` e códigos de formatação. Um sublinhado pode manter palavras juntas no jogo. Use quebras de linha curtas e confira o resultado na janela. Para revisar uma frase, registre a tela, o trecho anterior e a ação que a exibiu.
 
-O projeto lê as tabelas da ISO a cada início em português, verifica a versão do arquivo e monta os blocos locais em `idiomas/` **dentro da pasta de trabalho**. O arquivo `pt-BR.json` dessa pasta de trabalho é um relatório gerado. O campo `grupos[].revisar` lista os índices que ainda usam o original por lacuna. Edite apenas o arquivo de regras do projeto. Feche e reabra o jogo para aplicar alterações de texto.
+O projeto lê as tabelas da ISO a cada início em português, verifica a versão do arquivo e monta os blocos locais em `idiomas/` **dentro da pasta de trabalho**. O arquivo `pt-BR.json` dessa pasta de trabalho é um relatório gerado. O campo `grupos[].revisar` lista os índices que ainda usam o original por lacuna. Ao adaptar uma posição registrada em `revisao-final.json`, remova também seu registro de original mantido. Feche e reabra o jogo para aplicar alterações de texto.
 
 Os arquivos locais `pt-BR.bin` e `pt-PT.bin` contêm textos derivados do disco e ficam fora do pacote de código. O leitor aplica apenas os seis intervalos de texto durante a leitura. Nenhuma alteração é gravada na ISO. Uma instalação com o runtime anterior ao suporte a idiomas precisa executar `Compilar.cmd` uma vez.
 

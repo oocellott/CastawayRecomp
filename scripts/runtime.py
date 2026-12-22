@@ -87,8 +87,24 @@ void castaway_report() {
 }
 
 
+def secure_port(current_port):
+    # O Windows usa a ISO original diretamente. Evita criar um hard link
+    # para um arquivo cujo controle de acesso pertence a outra pasta.
+    old = b'ln "$image" "$iso" 2> /dev/null || iso=$image'
+    new = b'iso=$image'
+    original_port = current_port.replace(new, old) if old not in current_port else current_port
+    if hashlib.sha256(original_port).hexdigest() != "35b714bb1e8f9444b99a6259e5f3dbe3ae339b616386710f2f8034326a079d2c":
+        raise RuntimeError("Revisão incompatível de port.sh. Arquivos preservados.")
+    return original_port.replace(old, new)
+
+
 def prepare(root):
     writes = []
+    port = root / "scripts" / "port.sh"
+    current_port = port.read_bytes()
+    patched_port = secure_port(current_port)
+    if current_port != patched_port:
+        writes.append((port, patched_port))
     for name, (digest, edits) in CHANGES.items():
         path = root / "runtime" / "src" / name
         current = path.read_bytes()
