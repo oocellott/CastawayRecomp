@@ -22,7 +22,8 @@ $icon = Join-Path $PSScriptRoot 'Castaway.ico'
 $manifest = [IO.Path]::GetTempFileName()
 try {
     $protected = @('config/SLUS-21664.json','config/entries.txt','idiomas/pt-BR.json',
-        'scripts/castaway.ps1','scripts/runtime.py','scripts/disc_cache.inc','scripts/locale.inc','scripts/idiomas.py',
+        'scripts/castaway.ps1','scripts/runtime.py','scripts/disc_cache.inc','scripts/locale.inc','scripts/hud.inc','scripts/idiomas.py',
+        'scripts/interface.py','scripts/interface-edits.json','scripts/metrics.inc',
         'tests/boot.py','tests/bench.py','tests/transicoes.py')
     $lines = foreach ($file in $protected) {
         $hash = (Get-FileHash -LiteralPath (Join-Path $project $file) -Algorithm SHA256).Hash

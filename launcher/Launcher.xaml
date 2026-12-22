@@ -216,6 +216,8 @@
         </RadioButton>
       </UniformGrid>
     </StackPanel>
+    <ProgressBar x:Name="CompileProgress" Minimum="0" Maximum="100" Value="0" Visibility="Collapsed" Width="348" Height="8"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="52,480,0,0" Foreground="#6DEAAA" Background="#23484A"/>
     <Button x:Name="Play" Style="{StaticResource Primary}" IsDefault="True" Width="348" Height="65" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="52,500,0,0" AutomationProperties.Name="Jogar">
       <StackPanel Orientation="Horizontal">
         <Path x:Name="PlayIcon" Data="M2,2 Q2,0 4,1 L19,10 Q21,11 19,12 L4,21 Q2,22 2,20 Z" Fill="#0B3732" Width="22" Height="23" VerticalAlignment="Center" Margin="0,2,10,0"/>
@@ -258,6 +260,9 @@
         <Path Data="M1,1 L13,13 M1,13 L13,1" Stroke="White" StrokeThickness="1.8"/>
       </Button>
     </StackPanel>
+    <TextBlock x:Name="LauncherVersion" FontSize="12" Foreground="#A8CFCA"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="52,0,0,12"
+               IsHitTestVisible="False"/>
     <Grid x:Name="Shade" Visibility="Collapsed" Background="#99021B21" KeyboardNavigation.TabNavigation="Cycle">
       <Border Width="438" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FF082D34" CornerRadius="22" BorderThickness="1" BorderBrush="#5267DCC0" Padding="32,25,32,25">
         <StackPanel>

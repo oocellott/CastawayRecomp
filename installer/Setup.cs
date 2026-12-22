@@ -247,9 +247,37 @@ namespace Castaway {
             }
         }
 
+        static void Update(string destination, string programs, string desk, bool launch) {
+            string target = Path.GetFullPath(destination).TrimEnd(Path.DirectorySeparatorChar);
+            if (String.Equals(target, Path.GetPathRoot(target).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Destino de atualização inválido.");
+            string app = Path.Combine(target, "app");
+            using (var mutex = new Mutex(false, @"Local\CastawaySLUS21664Launcher")) {
+                bool acquired;
+                try { acquired = mutex.WaitOne(TimeSpan.FromSeconds(60)); }
+                catch (AbandonedMutexException) { acquired = true; }
+                if (!acquired) throw new IOException("Feche o launcher para atualizar.");
+                try {
+                    PathGuard.CheckTree(app);
+                    if (!File.Exists(Path.Combine(app, "installed.txt")) || ReadVersion(Path.Combine(app, "Castaway.exe")) >= Build)
+                        throw new IOException("A instalação não aceita esta atualização.");
+                    var updaterSetup = new Setup(target, programs, desk);
+                    updaterSetup.Apply(false);
+                } finally { mutex.ReleaseMutex(); }
+            }
+            if (launch) Process.Start(new ProcessStartInfo(Path.Combine(app, "Castaway.exe")) { WorkingDirectory = app });
+        }
+
         [STAThread]
         static int Main(string[] args) {
             try {
+#if !SETUP_TEST
+                if (args.Length == 2 && args[0] == "--update") {
+                    Update(args[1], Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), true);
+                    return 0;
+                }
+#endif
 #if SETUP_TEST
                 var dir = Path.Combine(Path.GetFullPath(args[0]),"check-"+Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(dir);
@@ -282,6 +310,15 @@ namespace Castaway {
                 File.WriteAllText(flag,"teste");
                 setup.Apply(false);
                 if (File.ReadAllText(flag)!="teste") throw new Exception("Atualização");
+                using (var fixture = Self.GetManifestResourceStream("OldLauncher.Tests.exe"))
+                using (var output = File.Create(setup.Launcher)) fixture.CopyTo(output);
+                Update(custom, setup.menu, setup.desktop, false);
+                if (ReadVersion(setup.Launcher) != Build || File.ReadAllText(flag) != "teste")
+                    throw new Exception("Atualização automática");
+                bool rejected = false;
+                try { Update(custom, setup.menu, setup.desktop, false); }
+                catch (IOException) { rejected = true; }
+                if (!rejected) throw new Exception("Atualização sem versão nova");
                 setup.Apply(true);
                 if (File.Exists(setup.Launcher) || File.Exists(setup.Link(setup.menu)) || File.Exists(setup.Link(setup.desktop)) || File.ReadAllText(flag)!="teste") throw new Exception("Remoção");
                 setup.Apply(false);

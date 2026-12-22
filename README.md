@@ -8,9 +8,9 @@ Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perf
 2. Abra o launcher, clique em **Localizar a ISO** e escolha sua imagem original USA/Canada. Clique em **Jogar** e confirme a preparação. A primeira vez exige internet, espaço para as ferramentas e tempo para compilar o jogo no seu computador.
 3. Escolha o idioma, a resolução e o modo de tela. Mantenha o disco da ISO conectado. Comece com a resolução nativa se tiver problemas de desempenho.
 
-Este é um projeto experimental e independente, sem vínculo com a Electronic Arts. O instalador requer Windows x64 e .NET Framework 4.8. Cada usuário fornece sua própria ISO. O instalador não contém a imagem de disco, o jogo compilado nem saves. A tradução brasileira é parcial e o modo de 60 FPS continua bloqueado.
+Este é um projeto experimental e independente, sem vínculo com a Electronic Arts. O instalador requer Windows x64 e .NET Framework 4.8. Cada usuário fornece sua própria ISO. O instalador não contém a imagem de disco, o jogo compilado nem saves. A tradução brasileira segue em revisão e o modo de 60 FPS continua bloqueado.
 
-**Atualização** • Clique em **Buscar atualizações** para consultar a última versão estável no GitHub. Quando uma versão mais nova estiver disponível, abra o link oferecido, baixe o instalador, feche o launcher e execute a atualização. A consulta é manual. Nenhum instalador é executado pelo botão.
+**Atualização** • Clique em **Buscar atualizações** para consultar a última versão estável no GitHub. Quando houver um instalador oficial com SHA-256 publicado, o launcher oferece baixar, verificar e instalar a atualização. O instalador preserva os dados locais. A consulta é manual. Se não houver digest válido, use a página da versão.
 
 **Dados e remoção** • O padrão é `%LOCALAPPDATA%\Programs\CastawayRecomp`. A pasta `app` contém o launcher e `local-seguro` guarda a compilação, os saves e as preferências. O instalador lembra o destino para atualizações. Escolha uma pasta local com permissões privadas do Windows. Para desinstalar, abra o instalador e clique em **Remover**. Ele preserva os dados.
 
@@ -39,7 +39,7 @@ O cartão pessoal fica em `saves/SLUS-21664/castaway.ps2` dentro da pasta de tra
 
 ## Idioma do jogo
 
-O launcher oferece **PT-BR** (padrão inicial, em revisão), **PT-PT** (textos da ISO americana) e **Inglês** (original). As versões em português ainda têm lacunas. O jogo mostra o original onde faltar uma tradução utilizável. O idioma escolhido fica salvo junto com as opções de vídeo.
+O launcher oferece **PT-BR** (padrão inicial, em revisão), **PT-PT** (textos da ISO americana) e **Inglês** (original). Algumas posições ainda usam o original. Áudio, vídeos e textos incorporados a imagens permanecem no idioma original. O idioma escolhido fica salvo junto com as opções de vídeo.
 
 Para trocar, salve pelo menu do jogo, feche a partida, escolha o idioma e clique em **Jogar**. Use o cartão de memória para continuar. O atalho **F8** pode restaurar o idioma antigo junto com o estado rápido. A ISO permanece intacta.
 
@@ -50,6 +50,8 @@ No terminal, use `./Jogar.cmd -Idioma pt-BR`, `./Jogar.cmd -Idioma pt-PT` ou `./
 O launcher abre em janela e na resolução interna nativa (1×) na primeira execução. As opções 2×, 3× e 4× multiplicam a largura e a altura da imagem renderizada. Em 4× são até 16 vezes mais pixels. Volte a 1× se o jogo engasgar. A opção de tela cheia usa a resolução da área de trabalho. As escolhas são salvas em `launcher.local.json` na pasta de trabalho. F1 no launcher exibe os atalhos padrão.
 
 O modo original produz cerca de 30 imagens novas por segundo em jogo. O cadeado indica que 60 FPS continua indisponível. O launcher mantém o limitador de velocidade ativo. A resolução escolhida no launcher prevalece na próxima partida mesmo se mudar a escala pelo F1 no jogo.
+
+No jogo, abra **F1** para alternar a tela ampla e escolher o nível da sobreposição de desempenho. Em 16:9, a correção mantém a interface reconhecida na área central com as proporções de 4:3. Algumas telas ainda podem precisar de ajustes. As validações e limitações estão no [registro da versão 1.2.2](DESENVOLVIMENTO-1.2.2.md).
 
 Mantenha **Castaway.exe** junto à pasta `scripts`. Para abrir de outro local, crie um atalho. **Jogar.cmd** continua disponível para iniciar pelo terminal sem passar pelo launcher. A linha de comando aceita, por exemplo, `.\Jogar.cmd -Escala 2 -TelaCheia`. A escolha pelo terminal vale só para essa partida.
 

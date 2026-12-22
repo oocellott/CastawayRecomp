@@ -7,6 +7,45 @@ import tempfile
 
 # O perfil é definido por processo. A opção explícita PS2_GPU_BACKEND continua prioritária.
 CHANGES = {
+    "gs/gs.cpp": (
+        "95560a9d38d8d65e0d8d592020f060b37660dc93411c87078c4fa7d51e7f8b94",
+        [
+            ('#include "gs.hpp"', '#include "gs.hpp"\n\nnamespace ps2 { bool widescreen_active(); }'),
+            ("[[gnu::always_inline]] static inline void kick(bool draw) {",
+             Path(__file__).with_name("hud.inc").read_text("utf-8").strip()
+             + "\n\n[[gnu::always_inline]] static inline void kick(bool draw) {"),
+            ("""            if (cpu_raster()) raster::draw(s, s.queue, needed);
+#ifdef PS2_GPU
+            if (gpu_on()) gpu::draw(s, s.queue, needed);
+#endif""",
+             """            const int kind = castaway_hud_kind(s, s.queue, needed);
+            Vertex adjusted[3];
+            const Vertex *vertices = s.queue;
+            std::uint64_t saved_scissor = 0;
+            Context *ctx = nullptr;
+            if (kind) {
+                const std::uint64_t attr = (s.prmodecont & 1u) ? s.prim : ((s.prim & 7u) | (s.prmode & ~7ull));
+                ctx = &s.ctx[(attr >> 9) & 1u];
+                const int center = static_cast<int>(ctx->xyoffset & 0xffffu) + 320 * 16;
+                for (int i = 0; i < needed; ++i) {
+                    adjusted[i] = s.queue[i];
+                    adjusted[i].x = center + (static_cast<int>(s.queue[i].x & 0xffffu) - center) * 3 / 4;
+                }
+                vertices = adjusted;
+                if (kind == 2) {
+                    saved_scissor = ctx->scissor;
+                    const std::uint64_t x0 = (320 + 3 * 50) / 4, x1 = (320 + 3 * 111) / 4 - 1;
+                    ctx->scissor = (saved_scissor & ~0x07ff07ffull) | x0 | (x1 << 16);
+                    ++g_setup_generation;
+                }
+            }
+            if (cpu_raster()) raster::draw(s, vertices, needed);
+#ifdef PS2_GPU
+            if (gpu_on()) gpu::draw(s, vertices, needed);
+#endif
+            if (kind == 2) { ctx->scissor = saved_scissor; ++g_setup_generation; }"""),
+        ],
+    ),
     "disc.cpp": (
         "94da1cc8f265fcdae8c726120e64d3e546684f4c64d6b3032d058af435992ea5",
         [
@@ -72,7 +111,12 @@ void castaway_report() {
     ),
     "system.cpp": (
         "6b938b4170fb5c5ecedc265f503a43b5bd01af2b45ff0a69daf201562f93a0a4",
-        [('#include "ps2/disc.hpp"', '#include "ps2/disc.hpp"\nnamespace ps2::disc { void castaway_report(); }'),
+        [('void apply_patches(bool boot) {',
+          'std::atomic<bool> g_castaway_wide{false};\n\nvoid apply_patches(bool boot) {'),
+         ('    if (g_other_program) return;   // the patches are for the boot program\'s memory',
+          '    g_castaway_wide.store(g_options.widescreen, std::memory_order_relaxed);\n    if (g_other_program) return;   // the patches are for the boot program\'s memory'),
+         ('bool widescreen_wanted() {', 'bool widescreen_active() { return g_castaway_wide.load(std::memory_order_relaxed); }\n\nbool widescreen_wanted() {'),
+         ('#include "ps2/disc.hpp"', '#include "ps2/disc.hpp"\nnamespace ps2::disc { void castaway_report(); }'),
          ('    std::fprintf(stderr, "[ee] stopped after', '    disc::castaway_report();\n    std::fprintf(stderr, "[ee] stopped after'),
          ('g_halt_reason.c_str());\n    return 0;',
           '''g_halt_reason.c_str());
@@ -87,15 +131,24 @@ void castaway_report() {
 }
 
 
+WIDE_ORIGINAL = b'[ ! -f "$game/toggles.txt" ] || toggles=(--toggles "$game/toggles.txt")'
+WIDE_CASTAWAY = b'''# SLUS-21664 projection constants. FFFFFFFF selects the host widescreen switch.
+if [ "$name" = castaway ] && [ ${#pnach[@]} -eq 0 ]; then
+  printf '%s\\n' '00433B00 3C013FE3 FFFFFFFF 1' '00433B04 34218E2A FFFFFFFF 1' > "$game/toggles.txt"
+fi
+''' + WIDE_ORIGINAL
+
+
 def secure_port(current_port):
     # O Windows usa a ISO original diretamente. Evita criar um hard link
     # para um arquivo cujo controle de acesso pertence a outra pasta.
     old = b'ln "$image" "$iso" 2> /dev/null || iso=$image'
     new = b'iso=$image'
+    current_port = current_port.replace(WIDE_CASTAWAY, WIDE_ORIGINAL)
     original_port = current_port.replace(new, old) if old not in current_port else current_port
     if hashlib.sha256(original_port).hexdigest() != "35b714bb1e8f9444b99a6259e5f3dbe3ae339b616386710f2f8034326a079d2c":
         raise RuntimeError("Revisão incompatível de port.sh. Arquivos preservados.")
-    return original_port.replace(old, new)
+    return original_port.replace(old, new).replace(WIDE_ORIGINAL, WIDE_CASTAWAY)
 
 
 def prepare(root):
@@ -109,6 +162,12 @@ def prepare(root):
         path = root / "runtime" / "src" / name
         current = path.read_bytes()
         source = current
+        if name == "system.cpp":
+            # Aceita a alteração de tela ampla da preparação local anterior.
+            source = source.replace(
+                b"bool widescreen_active() { return g_options.widescreen; }\n\nbool widescreen_wanted() {",
+                b"bool widescreen_wanted() {",
+            )
         for before, after in reversed(edits):
             source = source.replace(after.encode(), before.encode())
         if hashlib.sha256(source).hexdigest() != digest:

@@ -1,0 +1,278 @@
+{
+  "host/quickmenu.hpp": {
+    "original": "06cb4a253d033ab5d90cea4e818ea91090d54c5346e449342becb0e7da56038a",
+    "final": "39d97c44e624c1551b784e1feca42b075934cdce3fd676ce5c62bffcfa9edec5",
+    "edits": [
+      [
+        "fullscreen, keys, quit,",
+        "fullscreen, keys, performance, quit,"
+      ],
+      [
+        "bool fullscreen = false;",
+        "bool fullscreen = false;\n    int performance = 0;"
+      ],
+      [
+        "static void draw_note(",
+        "static void draw_stats(int width, int height, const std::vector<std::string> &lines, Picture &out);\n    static void draw_note("
+      ]
+    ]
+  },
+  "host/quickmenu.cpp": {
+    "original": "56e8d32d22ffebc1f9d32e333113246dbb6de45b6a754477ba382477c02a7290",
+    "final": "a2cfdedc38c612c04ad5ae9fc7edf7e0781d2e0cf99edf8c91cd0b83cd8ea57d",
+    "edits": [
+      [
+        "constexpr int kEntries = 12;",
+        "constexpr int kEntries = 13;"
+      ],
+      [
+        "Command::change_keys, Command::quit",
+        "Command::change_keys, Command::performance, Command::quit"
+      ],
+      [
+        "\"F11\", \"\", \"\", \"\"};",
+        "\"F11\", \"\", \"\", \"\", \"\"};"
+      ],
+      [
+        "\"Resume\"",
+        "\"Continuar\""
+      ],
+      [
+        "\"Quick save\"",
+        "\"Salvar rápido\""
+      ],
+      [
+        "\"Quick load\"",
+        "\"Carregar rápido\""
+      ],
+      [
+        "\"Picture look:  < \"",
+        "\"Imagem:  < \""
+      ],
+      [
+        "\"Resolution:  < \"",
+        "\"Resolução:  < \""
+      ],
+      [
+        "\"Text and menus: ",
+        "\"Textos e menus: "
+      ],
+      [
+        "\"  at the next start\"",
+        "\"  na próxima abertura\""
+      ],
+      [
+        "\"Overscan crop:  < \"",
+        "\"Corte de bordas:  < \""
+      ],
+      [
+        "\"Widescreen: 16:9 (built into this game)\"",
+        "\"Tela ampla: 16:9 (integrada)\""
+      ],
+      [
+        "\"Widescreen:  < \"",
+        "\"Tela ampla:  < \""
+      ],
+      [
+        "\"Full screen: \"",
+        "\"Tela cheia: \""
+      ],
+      [
+        "\"Show keys\"",
+        "\"Mostrar teclas\""
+      ],
+      [
+        "\"Change keys\"",
+        "\"Alterar teclas\""
+      ],
+      [
+        "\"Really quit?  Enter / Cross again\"",
+        "\"Sair?  Enter / X novamente\""
+      ],
+      [
+        "\"Quit the game\"",
+        "\"Sair do jogo\""
+      ],
+      [
+        "\"on\" : \"off\"",
+        "\"ligada\" : \"desligada\""
+      ],
+      [
+        "{\"soft\", \"sharp\", \"sharpest\"}",
+        "{\"suave\", \"nítido\", \"mais nítido\"}"
+      ],
+      [
+        "{\"off\", \"3%\", \"5%\", \"7%\", \"10%\"}",
+        "{\"desligado\", \"3%\", \"5%\", \"7%\", \"10%\"}"
+      ],
+      [
+        "\"Change keys - the game waits\"",
+        "\"Alterar teclas - jogo pausado\""
+      ],
+      [
+        "\"Enter / click: change a key     Esc / Circle: back\"",
+        "\"Enter / clique: alterar     Esc / Círculo: voltar\""
+      ],
+      [
+        "\"Not usable: F1 F2 F5 F8 F9 F11 (the program's)\"",
+        "\"Reservadas: F1 F2 F5 F8 F9 F11\""
+      ],
+      [
+        "\"Press a key or mouse button... (Esc: cancel)\"",
+        "\"Pressione uma tecla ou botão... (Esc: cancelar)\""
+      ],
+      [
+        "\"Really put back the default keys?  Enter / Cross again\"",
+        "\"Restaurar teclas?  Enter / X novamente\""
+      ],
+      [
+        "\"Put back the default keys\"",
+        "\"Restaurar teclas padrão\""
+      ],
+      [
+        "\"Back\", \"\"",
+        "\"Voltar\", \"\""
+      ],
+      [
+        "\"Quick menu - the game waits\"",
+        "\"Menu rápido - jogo pausado\""
+      ],
+      [
+        "\"Enter / Cross: OK     F1 / Esc / Circle: back\"",
+        "\"Enter / X: OK     F1 / Esc / Círculo: voltar\""
+      ],
+      [
+        "\" (set by PS2_SHARP_2D)\"",
+        "\" (definido por PS2_SHARP_2D)\""
+      ],
+      [
+        "    case Command::keys: return",
+        "    case Command::performance: {\n        static const char *names[] = {\"desligado\", \"básico\", \"intermediário\", \"avançado\"};\n        return std::string(\"Desempenho:  < \") + names[std::clamp(v.performance, 0, 3)] + \" >\";\n    }\n    case Command::keys: return"
+      ],
+      [
+        "c == Command::fullscreen\n",
+        "c == Command::fullscreen || c == Command::performance\n"
+      ],
+      [
+        "std::string entry_text(int i, const Values &v, bool quit_armed) {",
+        "std::string local_label(const std::string &s) {\n    static const std::pair<const char *, const char *> names[] = {\n        {\"Crisp\", \"Definida\"}, {\"Crisp + smooth edges\", \"Definida + bordas suaves\"},\n        {\"Soft\", \"Suave\"}, {\"Soft + smooth edges\", \"Suave + bordas suaves\"},\n        {\"Sharp\", \"Nítida\"}, {\"Sharp + smooth edges\", \"Nítida + bordas suaves\"},\n        {\"D-pad Up\", \"Direcional cima\"}, {\"D-pad Down\", \"Direcional baixo\"},\n        {\"D-pad Left\", \"Direcional esquerda\"}, {\"D-pad Right\", \"Direcional direita\"},\n        {\"Left stick Up\", \"Analógico E cima\"}, {\"Left stick Down\", \"Analógico E baixo\"},\n        {\"Left stick Left\", \"Analógico E esquerda\"}, {\"Left stick Right\", \"Analógico E direita\"},\n        {\"Right stick Up\", \"Analógico D cima\"}, {\"Right stick Down\", \"Analógico D baixo\"},\n        {\"Right stick Left\", \"Analógico D esquerda\"}, {\"Right stick Right\", \"Analógico D direita\"},\n        {\"Cross\", \"X\"}, {\"Circle\", \"Círculo\"}, {\"Square\", \"Quadrado\"}, {\"Triangle\", \"Triângulo\"},\n        {\"Roll\", \"Rolar\"}, {\"Rage (L3 + R3)\", \"Fúria (L3 + R3)\"}\n    };\n    for (const auto &n : names) if (s == n.first) return n.second;\n    return s;\n}\nstd::string entry_text(int i, const Values &v, bool quit_armed) {"
+      ],
+      [
+        "\" + v.look + \"",
+        "\" + local_label(v.look) + \""
+      ],
+      [
+        "line(index, row.label, row.keys);",
+        "line(index, local_label(row.label), row.keys);"
+      ],
+      [
+        "        for (unsigned char c : line) {\n            const char *glyph = kFont[(c >= 32 && c <= 126 ? c : '?') - 32];\n            for (int row = 0; row < 8; ++row)\n                for (int col = 0; col < 5; ++col)\n                    if (glyph[row * 6 + col] == '#') fill(x + col * s, y + row * s, s, s, color);\n            x += 6 * s;\n        }",
+        "        for (std::size_t i = 0; i < line.size(); ++i) {\n            unsigned char c = static_cast<unsigned char>(line[i]);\n            int accent = 0;\n            if (c == 0xc3 && i + 1 < line.size()) {\n                const unsigned char d = static_cast<unsigned char>(line[++i]);\n                const char *letters = \"ÀÁÂÃÇÉÊÍÓÔÕÚàáâãçéêíóôõú\";\n                const char *base = \"AAAACEEIOOOUaaaaceeiooou\";\n                const int marks[] = {1,2,3,4,5,2,3,2,2,3,4,2,1,2,3,4,5,2,3,2,2,3,4,2};\n                const unsigned char *p = reinterpret_cast<const unsigned char *>(letters);\n                for (int k = 0; p[0] && p[1]; ++k, p += 2) {\n                    if (p[1] == d) { c = base[k]; accent = marks[k]; break; }\n                }\n            }\n            const char *glyph = kFont[(c >= 32 && c <= 126 ? c : '?') - 32];\n            for (int row = 0; row < 8; ++row)\n                for (int col = 0; col < 5; ++col)\n                    if (glyph[row * 6 + col] == '#') fill(x + col * s, y + (row + (accent && accent != 5)) * s, s, s, color);\n            if (accent == 1) fill(x + s, y, s, s, color);\n            if (accent == 2) fill(x + 3*s, y, s, s, color);\n            if (accent == 3 || accent == 4) { fill(x + s, y, s, s, color); fill(x + 3*s, y, s, s, color); }\n            if (accent == 5) fill(x + 2*s, y + 7*s, s, s, color);\n            x += 6 * s;\n        }"
+      ],
+      [
+        "}  // namespace quickmenu\n",
+        "void Menu::draw_stats(int width, int height, const std::vector<std::string> &lines, Picture &out) {\n    const int s = std::clamp(std::min(width / 240, height / 160), 1, 5);\n    std::size_t chars = 1;\n    for (const auto &line : lines) chars = std::max(chars, line.size());\n    out.width = static_cast<int>(chars * 6 + 8) * s;\n    out.height = static_cast<int>(lines.size() * 11 + 5) * s;\n    out.x = 8 * s; out.y = 8 * s;\n    out.rgba.assign(static_cast<std::size_t>(out.width) * out.height, kPanel);\n    Canvas c{out};\n    int y = 3 * s;\n    for (const auto &line : lines) { c.text(4*s, y, s, line, kTitle); y += 11*s; }\n}\n\n}  // namespace quickmenu\n"
+      ]
+    ]
+  },
+  "host/window.cpp": {
+    "original": "303107e4adbb0654d0eef569f02f9b2ee86b9384246048681f3ba1a1fd2be696",
+    "final": "83b7ff4955fc1d9d31112ba6b882456cd64b77babab88ecb149c459eb6ac198e",
+    "edits": [
+      [
+        "\nnamespace {\n",
+        "\n@@METRICS@@\n\nnamespace {\n"
+      ],
+      [
+        "quickmenu::Menu g_menu;",
+        "auto &g_castaway_metrics = *new castaway_metrics::Stats;\nquickmenu::Menu g_menu;"
+      ],
+      [
+        "    g_overlay_on = g_menu.is_open() || !g_note_text.empty();",
+        "    g_overlay_on = g_menu.is_open() || !g_note_text.empty() || g_castaway_metrics.level > 0;"
+      ],
+      [
+        "        v.fullscreen = SDL_GetWindowFlags",
+        "        v.performance = g_castaway_metrics.level;\n        v.fullscreen = SDL_GetWindowFlags"
+      ],
+      [
+        "        quickmenu::Menu::draw_note(w, h, g_note_text, g_menu_picture);",
+        "        if (!g_note_text.empty()) quickmenu::Menu::draw_note(w, h, g_note_text, g_menu_picture);\n        else quickmenu::Menu::draw_stats(w, h, g_castaway_metrics.lines(), g_menu_picture);"
+      ],
+      [
+        "    case Command::fullscreen: toggle_fullscreen(); break;",
+        "    case Command::performance:\n        g_castaway_metrics.set((g_castaway_metrics.level + step + 4) % 4);\n        if (std::FILE *f = ps2::os::open(g_keys_path + \".castaway-perf\", \"wb\")) {\n            std::fprintf(f, \"%d\", g_castaway_metrics.level); std::fclose(f);\n        }\n        break;\n    case Command::fullscreen: toggle_fullscreen(); break;"
+      ],
+      [
+        "    load_keys();\n    // Widescreen:",
+        "    load_keys();\n    if (std::FILE *f = ps2::os::open(g_keys_path + \".castaway-perf\", \"rb\")) {\n        int level = 0; if (std::fscanf(f, \"%d\", &level) == 1) g_castaway_metrics.set(std::clamp(level, 0, 3));\n        std::fclose(f);\n    }\n    // Widescreen:"
+      ],
+      [
+        "    if (g_menu_redraw) menu_show_again();",
+        "    if (g_castaway_metrics.tick(process_cpu_seconds, resident_mb) && !g_menu.is_open() && g_note_text.empty()) menu_paint();\n    if (g_menu_redraw) menu_show_again();"
+      ],
+      [
+        "    const std::function<void(const std::uint32_t *, std::uint32_t, std::uint32_t)> copy = show_pixels, none;",
+        "    const std::function<void(const std::uint32_t *, std::uint32_t, std::uint32_t)> copy = show_pixels, none;\n    const auto render_measured = [&] {\n        auto result = ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0);\n        if (result == ps2::Rendered::presented) g_castaway_metrics.present();\n        return result;\n    };"
+      ],
+      [
+        "if (ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0) == ps2::Rendered::idle)",
+        "if (render_measured() == ps2::Rendered::idle)"
+      ],
+      [
+        "const bool idle = ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0) == ps2::Rendered::idle;",
+        "const bool idle = render_measured() == ps2::Rendered::idle;"
+      ],
+      [
+        "void menu_paint(bool show_again = true) {",
+        "double process_cpu_seconds();\ndouble resident_mb();\nvoid menu_paint(bool show_again = true) {"
+      ],
+      [
+        "void set_notice(const std::string &text) {\n    g_notice_text = text;",
+        "void set_notice(const std::string &text) {\n    g_notice_text = text;\n    const std::pair<const char *, const char *> labels[] = {\n        {\"Resolution \", \"Resolução \"}, {\"PS2_SCALE still sets the next start\", \"PS2_SCALE define a próxima abertura\"},\n        {\"Text and menus are set by PS2_SHARP_2D; remove it to choose here\", \"Remova PS2_SHARP_2D para escolher aqui\"},\n        {\"Text and menus: \", \"Textos e menus: \"}, {\"used when the game starts the next time\", \"aplicado na próxima abertura\"},\n        {\"Overscan crop: \", \"Corte de bordas: \"}, {\"Widescreen: \", \"Tela ampla: \"}\n    };\n    for (const auto &label : labels) {\n        const auto at = g_notice_text.find(label.first);\n        if (at != std::string::npos) g_notice_text.replace(at, std::strlen(label.first), label.second);\n    }"
+      ],
+      [
+        "    // The inner resolution: PS2_SCALE",
+        "    apply_video_options();\n    // The inner resolution: PS2_SCALE"
+      ],
+      [
+        "void wait_until(std::uint64_t target) {",
+        "void wait_until(std::uint64_t target) {\n#ifdef _WIN32\n    static HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, 0x00000002, TIMER_ALL_ACCESS);\n#endif"
+      ],
+      [
+        "        if (left_ms > 2.0) SDL_Delay(static_cast<Uint32>(left_ms - 1.5));\n        else std::this_thread::yield();",
+        "#ifdef _WIN32\n        if (timer && left_ms > 0.7) {\n            LARGE_INTEGER due; due.QuadPart = -static_cast<LONGLONG>((left_ms - 0.35) * 10000.0);\n            if (SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {\n                WaitForSingleObject(timer, INFINITE); continue;\n            }\n        }\n#endif\n        if (left_ms > 2.0) SDL_Delay(static_cast<Uint32>(left_ms - 1.5));\n        else std::this_thread::yield();"
+      ]
+    ]
+  },
+  "runtime/include/ps2/generated.hpp": {
+    "original": "a819e9cbb2f13173fd92b1cf24ff707a20a42f32f4f023db117dd7c009f2197f",
+    "final": "becceb3f7bcc77b5a9997d479f37dbf54e9ba6ebe308566969cd92208e810c51",
+    "edits": [
+      [
+        "namespace ps2 {",
+        "namespace ps2 {\n\n// Castaway projection switch, read on the emulation thread.\nbool widescreen_active();"
+      ]
+    ]
+  },
+  "recomp/codegen.cpp": {
+    "original": "513521ad02643a50371ef9d6f74fe0afe760a48639438d824abbd44ce8765b07",
+    "final": "d3d5a59c17fd0ba5622ed203f6eed4b1ba5e725a6e6f768571a05e98ee955c94",
+    "edits": [
+      [
+        "        line(std::format(\"if (ld16({}) == {}u) {{\", hex(t.cond_addr), t.value));",
+        "        if (t.cond_addr == 0xFFFFFFFFu) line(\"if (widescreen_active()) {\");\n        else line(std::format(\"if (ld16({}) == {}u) {{\", hex(t.cond_addr), t.value));"
+      ]
+    ]
+  },
+  "scripts/build_units.sh": {
+    "original": "16d74780d1dc7c55cc51ddeb1770cf3e42cb973520a1bc64dc64e30f1a99d1ee",
+    "final": "2b7b5e82b14d2ca42371646d12a2d81c88396163e755e5d2f3dca535faf02698",
+    "edits": [
+      [
+        "    ninja -C \"$dir\" $jobs $keep \"$@\" > \"$log\" 2>&1 || rc=$?",
+        "    if ninja -C \"$dir\" $jobs $keep \"$@\" 2>&1 | tee \"$log\"; then rc=0; else rc=${PIPESTATUS[0]}; fi"
+      ]
+    ]
+  }
+}

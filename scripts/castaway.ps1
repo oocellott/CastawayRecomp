@@ -134,6 +134,30 @@ function Assert-ExitCode([string]$Step) {
     }
     if ($LASTEXITCODE -ne 0) { throw "$Step falhou (código $LASTEXITCODE)." }
 }
+function Write-CompileProgress([int]$Percent) {
+    $Percent = [Math]::Min(100, [Math]::Max(0, $Percent))
+    if ($Percent -gt $script:compilePercent) {
+        $script:compilePercent = $Percent
+        Write-Host "[progress] $Percent"
+    }
+}
+function Invoke-ProgressCommand([string]$Program, [string[]]$Arguments) {
+    & $Program @Arguments | ForEach-Object {
+        $line = [string]$_
+        Write-Host $line
+        if ($line -match '== \[(\d+)/6\]') {
+            $script:compileStage = [int]$Matches[1]
+            Write-CompileProgress (20 + ($script:compileStage - 1) * 12)
+        } elseif ($line -match '\[(\d+)/(\d+)\]' -and [int]$Matches[2] -gt 0) {
+            $fraction = [double]$Matches[1] / [double]$Matches[2]
+            if ($script:compileStage -eq 6) { Write-CompileProgress ([int](80 + 14 * $fraction)) }
+            elseif ($script:compileStage -eq 5) { Write-CompileProgress ([int](68 + 10 * $fraction)) }
+            elseif ($script:compileStage -eq 4) { Write-CompileProgress ([int](56 + 10 * $fraction)) }
+            elseif ($script:compileStage -eq 0) { Write-CompileProgress ([int](10 + 9 * $fraction)) }
+        }
+    }
+    if ($LASTEXITCODE -ne 0) { throw "Compilação falhou (código $LASTEXITCODE)." }
+}
 function Install-Engine {
     $revision = $profileData.upstream
     $zip = Join-Path $cache 'pinned.zip'
@@ -163,6 +187,8 @@ function Install-Engine {
     Assert-ExitCode 'Configuração do compilador'
     & "$tools\python\python.exe" -B -X utf8 -I "$project\scripts\runtime.py" $engine
     Assert-ExitCode 'Ajustes do runtime'
+    & "$tools\python\python.exe" -B -X utf8 -I "$project\scripts\interface.py" $engine
+    Assert-ExitCode 'Interface do runtime'
 }
 if (Test-Path -LiteralPath $engine) {
     $fingerprintFile = Join-Path $cache $(if ($Action -eq 'Build') { 'engine-integrity.sha256' } else { 'runtime-integrity.sha256' })
@@ -217,6 +243,9 @@ if ($Action -ne 'Build') {
     $env:Path = [Environment]::SystemDirectory
 }
 if ($Action -eq 'Build') {
+    $script:compilePercent = -1
+    $script:compileStage = 0
+    Write-CompileProgress 0
     $env:Path = "$tools\llvm-mingw\bin;$tools\cmake\bin;$tools\ninja;$tools\python;$tools\mingit\cmd;$tools\mingit\usr\bin;$tools\busybox;$env:SystemRoot\System32"
 }
 if ($Action -eq 'Build') {
@@ -230,13 +259,14 @@ if ($Action -eq 'Build') {
     [IO.File]::WriteAllText($pending, 'Build')
     Write-Host '[setup] Ferramentas…'
     Install-Engine
+    Write-CompileProgress 10
     Write-Host '[setup] Compilando…'
     $env:Path = "$tools\llvm-mingw\bin;$tools\cmake\bin;$tools\ninja;$tools\python;$tools\mingit\cmd;$tools\mingit\usr\bin;$tools\busybox;$env:SystemRoot\System32"
     $env:PS2_JOBS = "$Jobs"
     Push-Location -LiteralPath $engine
     try {
-        & "$tools\mingit\usr\bin\bash.exe" scripts/setup.sh --native-only
-        Assert-ExitCode 'Preparação do runtime'
+        Invoke-ProgressCommand "$tools\mingit\usr\bin\bash.exe" @('scripts/setup.sh','--native-only')
+        Write-CompileProgress 20
         # Retain entries discovered during play and seed calls through the game's callback table.
         $null = New-Item -ItemType Directory -Force -Path $game
         $entries = Join-Path $game 'entries.txt'
@@ -244,13 +274,13 @@ if ($Action -eq 'Build') {
         if (Test-Path -LiteralPath $entries) { $targets += @(Get-Content -LiteralPath $entries) }
         $targets | Sort-Object -Unique | Set-Content -LiteralPath $entries -Encoding ASCII
         $discPath = $source.Replace('\','/')
-        & "$tools\mingit\usr\bin\bash.exe" scripts/port.sh castaway $discPath --native-only --frames $Frames --rounds 3 @sequence
-        Assert-ExitCode 'Recompilação'
+        Invoke-ProgressCommand "$tools\mingit\usr\bin\bash.exe" (@('scripts/port.sh','castaway',$discPath,'--native-only','--frames',"$Frames",'--rounds','3') + $sequence)
     } finally { Pop-Location }
 }
 if (!(Test-Path -LiteralPath $exe) -or !(Test-Path -LiteralPath $elf)) { throw 'Execute Compilar.cmd primeiro.' }
 if ((Get-CastawaySha256 $elf) -ne $profileData.elfSha256) { throw 'O ELF extraído diverge do perfil SLUS_216.64.' }
 if ($Action -eq 'Build') {
+    Write-CompileProgress 95
     Write-Host "Compilado em $exe"
     if (!(Select-String -LiteralPath "$game\explore.log" -Pattern "stopped after $Frames frames, .*frame limit reached" -Quiet)) {
         Write-Warning 'A última exploração terminou antes do limite. Confira o log e execute Testar.cmd.'
@@ -260,6 +290,7 @@ if ($Action -eq 'Build') {
     [IO.File]::WriteAllText((Join-Path $cache 'runtime-integrity.sha256'), [Castaway.PathGuard]::RuntimeFingerprint($engine))
     [IO.File]::WriteAllText($liveManifest, [Castaway.PathGuard]::LiveFingerprint($engine))
     Remove-Item -LiteralPath $pending
+    Write-CompileProgress 100
     if (!$prepareOnly) { & "$project\launcher\build.ps1" }
     exit 0
 }

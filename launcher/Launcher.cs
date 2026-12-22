@@ -141,6 +141,7 @@ namespace Castaway {
             Get<Button>("Minimize").Click += delegate { WindowState = WindowState.Minimized; };
             Get<Button>("Quit").Click += delegate { Close(); };
             Get<Button>("Controls").Click += delegate { Dialog("Controles padrão", null); };
+            Get<TextBlock>("LauncherVersion").Text = "v" + CurrentVersion;
             Get<Button>("Updates").ToolTip = "Castaway Recomp v" + CurrentVersion + " • GitHub Releases";
             Get<Button>("Updates").Click += async delegate { await CheckUpdates(); };
             Get<Button>("Confirm").Click += delegate {
@@ -317,6 +318,9 @@ namespace Castaway {
             bool needsRepair = false;
             var recent = new StringBuilder();
             Busy(true);
+            var progress = Get<ProgressBar>("CompileProgress");
+            progress.Value = 0;
+            progress.Visibility = prepare ? Visibility.Visible : Visibility.Collapsed;
             try {
                 using (var process = new Process { StartInfo = Command(prepare) }) {
                     DataReceivedEventHandler line = (s,e) => {
@@ -324,6 +328,15 @@ namespace Castaway {
                         lock (recent) {
                             recent.AppendLine(e.Data);
                             if (recent.Length > 16000) recent.Remove(0, recent.Length - 16000);
+                        }
+                        if (e.Data.StartsWith("[progress] ")) {
+                            int percent;
+                            if (Int32.TryParse(e.Data.Substring(11).Trim(), out percent))
+                                Dispatcher.BeginInvoke(new Action(delegate {
+                                    if (!busy || !prepare) return;
+                                    progress.Value = Math.Max(0, Math.Min(100, percent));
+                                    caption.Text = "Preparando… " + percent + "%";
+                                }));
                         }
                         if (e.Data.StartsWith("[window] presenting") || e.Data.StartsWith("Conferindo SHA-256") || e.Data.StartsWith("[setup] ")) {
                             bool opened = e.Data.StartsWith("[window]");
@@ -357,6 +370,7 @@ namespace Castaway {
             } catch (Exception ex) {
                 problem = "Não foi possível iniciar o jogo. " + ex.Message;
             } finally {
+                progress.Visibility = Visibility.Collapsed;
                 Busy(false);
                 WindowState = WindowState.Normal;
                 Activate();

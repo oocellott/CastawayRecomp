@@ -26,11 +26,26 @@ namespace Castaway {
 
         int RunTests(Application app, string[] args) {
             string preview = args[0];
+            Check(Get<TextBlock>("LauncherVersion").Text == "v" + CurrentVersion, "Versão visível");
             Check(Stable(json.Deserialize<Release>("{\"tag_name\":\"v1.10.0\"}")) > new Version(1,9,0), "Ordem numérica");
             Check(Stable(new Release { tag_name="v" + CurrentVersion }) == CurrentVersion, "Versão instalada");
             Check(Stable(new Release { tag_name="v9.0.0", prerelease=true }) == null, "Prévia");
             Check(Stable(new Release { tag_name="v9.0.0", draft=true }) == null, "Rascunho");
             Check(Stable(new Release { tag_name="v1.2.3/other" }) == null, "Tag inválida");
+            var asset = new ReleaseAsset {
+                name="Castaway-Setup.exe", size=1024, digest="sha256:" + new string('a', 64),
+                browser_download_url="https://github.com/" + Repository + "/releases/download/v1.2.3/Castaway-Setup.exe"
+            };
+            var release = new Release { tag_name="v1.2.3", assets=new[] { asset } };
+            Check(InstallerAsset(release) == asset, "Instalador oficial");
+            asset.digest = "sha256:123";
+            Check(InstallerAsset(release) == null, "Digest inválido");
+            asset.digest = "sha256:" + new string('a', 64);
+            asset.browser_download_url = "https://example.com/Castaway-Setup.exe";
+            Check(InstallerAsset(release) == null, "Origem inválida");
+            Check(!DownloadHost(new Uri("http://github.com/")) &&
+                !DownloadHost(new Uri("https://github.com.example.com/")) &&
+                DownloadHost(new Uri("https://release-assets.githubusercontent.com/")), "Redirecionamento");
             Check(Command(true).Arguments.Contains("-Action Prepare"), "Primeira compilação");
             Check(ScaleValue()==1 && !Full && !Get<RadioButton>("Future").IsEnabled, "Valores iniciais");
             Check(!Command().Arguments.Contains("-TelaCheia") && Command().CreateNoWindow, "Janela");
