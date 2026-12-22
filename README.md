@@ -2,7 +2,7 @@
 
 Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perfil aceita somente a edição norte-americana `SLUS_216.64`, versão 1.00 NTSC. Cada pessoa usa sua própria ISO.
 
-A versão atual é **0.1.3**. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
+A versão atual é **0.1.4**. A validação visual da campanha continua em andamento. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
 
 ## Instalar no Windows
 

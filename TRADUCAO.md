@@ -27,13 +27,31 @@ Apenas ajustar o idioma do PS2 para português manteve o título em inglês. A a
 | Marcadores de controle incompatíveis | 2 |
 | **Total com original preenchido** | **13.343** |
 
-A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.789 entradas mudaram em relação a PT-PT, incluindo 6.976 lacunas preenchidas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
+A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.890 entradas foram adaptadas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
 
 O arquivo [revisao-final.json](idiomas/revisao-final.json) registra por posição os motivos para manter o original. A contagem inclui recursos compartilhados e repetições. Ela não comprova a tradução integral da campanha.
 
 Esses números contam posições, inclusive repetições, mensagens de desenvolvimento, nomes próprios, itens de outros jogos e instruções de outras plataformas. Não é possível deduzir uma porcentagem de cobertura da campanha por essa contagem. O critério de comparação não detecta todos os textos incompletos nem todas as frases em inglês.
 
 ## Revisão e testes
+
+### Segunda ilha
+
+A revisão contextual percorreu os objetivos de exploração, os diários de Barba Barba e de Moneywell, os avisos de descoberta e os textos relacionados a cultivo, galinhas, chimpanzés e canoas. Foram alinhados os nomes de penhascos, arbustos e túnel com os locais do mapa. A mensagem ao pegar uma galinha recuperou a escolha entre comida e amiga.
+
+Os testes verificam as tabelas, os marcadores e os textos selecionados. A passagem visual por todas as áreas e interações da segunda ilha ainda precisa ser concluída. A correção de interface permanece protegida pelo teste de regressão.
+
+### Rodada de revisão contextual
+
+Esta rodada revisou mensagens de salvamento, rótulos da interface, nomes de fogueiras, instruções do tutorial, objetivos e diários das ilhas. Foram corrigidos também termos de controles de outras plataformas e inconsistências de gênero e de sobrenomes.
+
+A validação automática conferiu as 16.255 posições das duas variantes e os marcadores das substituições. A inicialização em PT-BR exibiu o menu e a execução com cartão descartável chegou às telas de salvamento. A etapa seguinte do teste de carregamento excedeu o tempo limite de 45 segundos. A revisão visual dos textos alterados em todas as áreas da campanha continua pendente. As tabelas incluem posições vazias, recursos internos e textos de outras plataformas, portanto a contagem de adaptações não representa uma porcentagem de conclusão da campanha.
+
+### Verificação da trilha e da selva
+
+Com o pacote de PT-BR carregado desde a inicialização, o roteiro de teste chegou à praia, percorreu a trilha e exibiu a conclusão da exploração da selva. Foram conferidos visualmente o aviso de conclusão e o rótulo “Ir para: Primeira Praia”. A tentativa de seguir pelo interior atingiu o limite de tempo antes de confirmar outra região.
+
+A comparação com o original também corrigiu avisos de espaço nos cartões, rótulos com pontuação indevida, mensagens de desbloqueio e um texto sobre os requisitos de promoção. Essas últimas alterações passaram pela validação das tabelas e ainda aguardam conferência visual nas respectivas telas.
 
 A primeira rodada visual com inicialização em PT-BR conferiu o título, o menu, a seleção de cartão, a criação da tripulação, o salvamento e as dicas da praia. As capturas examinadas mostram textos legíveis e os ícones de controle nos avisos. A descrição de profissão possui rolagem. A rodada usou um cartão descartável.
 
@@ -57,12 +75,40 @@ A revisão local inclui dicas de sobrevivência antes marcadas como provisórias
 
 A revisão da selva conferiu a mensagem de conclusão da exploração e a interação de viagem. O texto de destino agora usa “Ir para:”. Foram ajustadas também mensagens de objetivos e ferramentas da ilha. A chegada à selva e a janela de conclusão foram verificadas em execução com cartão descartável. Os textos das ilhas posteriores ainda precisam de revisão em jogo.
 
+A revisão visual avançou até a Praia do Píer. Foram observados o novo livro, a necessidade de ambiente, a ação de inspeção e o plano da jangada. O texto da necessidade ultrapassava a janela e o título de requisitos invadia a coluna vizinha. Os textos foram encurtados e a grafia de “Inspecionar” foi adaptada. Essas correções passaram pela validação das tabelas e ainda precisam de confirmação visual em uma inicialização limpa. Os estados usados na revisão mantinham textos anteriores na memória.
+
+Também foram revisadas as mensagens de conclusão de objetivos relacionadas à agricultura e aos objetivos da terceira ilha. A leitura dos diários e das mensagens de chegada dessas ilhas em jogo permanece pendente.
+
 A primeira revisão priorizou menus, mensagens do cartão de memória, criação da tripulação, profissões, ações, inventário, tutorial, objetivos e diários das ilhas. A adaptação combina um glossário com substituições específicas para cada contexto. Os textos mais longos, especialmente os diários e as mensagens das outras ilhas, ainda precisam de leitura dentro do jogo.
 
 - O teste do launcher percorreu os três idiomas, conferiu a gravação da preferência e iniciou o jogo em PT-BR com um cartão separado. A janela voltou ao launcher após 150 atualizações.
 - Três inicializações curtas mostraram as respectivas instruções de START em inglês, português de Portugal e português do Brasil.
 - Em PT-BR, as verificações visuais passaram pelo menu, criação de Sim, salvamento e leitura do cartão de teste, chegada à praia, tutorial, objetivos e coleta de madeira. Uma partida de teste anterior à tradução também carregou. Houve testes com leitura direta e com pré-carregamento em RAM.
 - A verificação automática leu as 16.255 posições em cada variante, conferiu endereços, terminadores, marcadores e substituições. Testou também a rejeição de dados incompletos, marcadores perdidos e texto maior que o espaço disponível.
+
+### Segunda ilha
+
+A travessia de jangada foi concluída em um teste com cartão descartável. Foram conferidos o aviso de chegada, a descoberta do novo livro e a aba do diário de Barba Barba em Objetivos. O diário permite rolagem e os objetivos de exploração aparecem em português.
+
+A revisão local ajustou uma frase do diário e encurtou rótulos de habilidade e materiais que ocupavam espaço demais nos menus de teste. As tabelas passaram pela validação automática. A confirmação visual desses rótulos e da frase revisada exige reiniciar o jogo com o pacote atualizado. A exploração visual do interior da segunda ilha continua pendente.
+
+A rodada seguinte percorreu a vegetação da Ilha do Avião. A ação “Identificar”, o nome “Arbusto Desconhecido” e a legenda do mapa foram vistos em jogo. A legenda exibiu “Terreno da casa inativo”, “Terreno da casa ativo” e “Local atual”.
+
+Foram ajustados o rótulo do arbusto, a frase sobre os janotas no diário de Barba Barba, a mensagem sobre o seletor de Sims e o trecho da visita de Edith. A validação automática conferiu 16.255 posições por idioma. As capturas usaram estados com textos já carregados, portanto a aparência das novas redações ainda precisa ser conferida após reiniciar o jogo. A entrada na caverna e os objetivos do interior permanecem pendentes.
+
+Nesta rodada, os nomes da Selva da Rocha do Crânio, das Planícies do Rio Oeste e Leste e da Enseada dos Piratas foram padronizados nas entradas de localização. O objetivo das planícies e seu aviso de conclusão passaram a usar o plural. Também foram revisadas duas passagens dos diários da terceira ilha. Os testes automáticos passaram. A aparência dos novos nomes e dos diários ainda precisa de conferência em jogo.
+
+A auditoria desta rodada gerou novamente os textos efetivos e identificou ocorrências de português europeu e conteúdo provisório. Foram revisadas também uma descrição de cama, a descrição de uma comida especial e passagens dos diários da terceira ilha. Algumas tabelas são compartilhadas com outros jogos da série. A presença de uma entrada nessas tabelas não confirma sua exibição em Castaway.
+
+### Revisão ampliada de descrições
+
+Esta rodada revisou 115 posições, incluindo rótulos de alimentos e descrições de roupas, abrigos, móveis, plantas e objetos. Descrições idênticas receberam a mesma redação quando aplicável. As tabelas também contêm recursos compartilhados com outros jogos, cuja presença em Castaway ainda precisa ser confirmada.
+
+A montagem local e os testes das duas variantes de português verificam os marcadores e os limites de espaço. As novas redações ainda aguardam conferência visual nas respectivas telas.
+
+### Tutorial e interface de construção
+
+Foram revisadas instruções de câmera, avanço rápido, descanso e fogueira, além de rótulos do modo de construção. Os testes conferem os códigos dos botões e o espaço nas tabelas. O diálogo de salvamento foi inspecionado em 1×, 2× e 3× conforme [a validação de texturas](VALIDACAO-TEXTURAS.md).
 
 ## Como revisar uma frase
 
