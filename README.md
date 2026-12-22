@@ -4,7 +4,7 @@ Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perf
 
 ## Instalar no Windows
 
-1. Baixe **[Castaway-Setup.exe na página de versões](https://github.com/oocellott/CastawayRecomp/releases/latest)** e execute o instalador. Ele cria um atalho no menu Iniciar e, se você quiser, outro na área de trabalho.
+1. Baixe **[Castaway-Setup.exe na página de versões](https://github.com/oocellott/CastawayRecomp/releases/latest)** e execute o instalador. Informe uma pasta no disco desejado, como `D:\\CastawayRecomp`, ou use **Procurar**. Ele cria um atalho no menu Iniciar e, se você quiser, outro na área de trabalho.
 2. Abra o launcher, clique em **Localizar a ISO** e escolha sua imagem original USA/Canada. Clique em **Jogar** e confirme a preparação. A primeira vez exige internet, espaço para as ferramentas e tempo para compilar o jogo no seu computador.
 3. Escolha o idioma, a resolução e o modo de tela. Mantenha o disco da ISO conectado. Comece com a resolução nativa se tiver problemas de desempenho.
 
@@ -12,7 +12,7 @@ Este é um projeto experimental e independente, sem vínculo com a Electronic Ar
 
 **Atualização** • Clique em **Buscar atualizações** para consultar a última versão estável no GitHub. Quando uma versão mais nova estiver disponível, abra o link oferecido, baixe o instalador, feche o launcher e execute a atualização. A consulta é manual. Nenhum instalador é executado pelo botão.
 
-**Dados e remoção** • O aplicativo fica em `%LOCALAPPDATA%\Programs\CastawayRecomp\app`. A pasta vizinha `local` guarda a compilação, os saves e as preferências. Se você optar por reutilizar um ambiente existente, mantenha a pasta vinculada. Para desinstalar, abra o instalador de novo e clique em **Remover**. Ele preserva os dados.
+**Dados e remoção** • O padrão é `%LOCALAPPDATA%\Programs\CastawayRecomp`. A pasta `app` contém o launcher e a pasta vizinha `local` guarda a compilação, os saves e as preferências. O instalador lembra o destino para atualizações. Se você optar por reutilizar um ambiente existente, mantenha a pasta vinculada. Para desinstalar, abra o instalador de novo e clique em **Remover**. Ele preserva os dados. Para mudar uma instalação existente de disco, remova o launcher primeiro e mantenha uma cópia da pasta `local` antes de reinstalar.
 
 ## Abrir a partir do projeto compilado
 

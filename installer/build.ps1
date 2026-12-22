@@ -8,7 +8,7 @@ $files = @('Castaway.exe','config/SLUS-21664.json','config/entries.txt','idiomas
     'scripts/castaway.ps1','scripts/runtime.py','scripts/disc_cache.inc','scripts/locale.inc','scripts/idiomas.py')
 $flags = @('/target:winexe','/nologo','/platform:x64','/optimize+','/codepage:65001',
     "/win32icon:$project\launcher\Castaway.ico","/resource:$project\launcher\Ilha.png,Ilha.png",
-    "/resource:$PSScriptRoot\Setup.xaml,Setup.xaml","/reference:$net\System.Xaml.dll")
+    "/resource:$PSScriptRoot\Setup.xaml,Setup.xaml","/reference:$net\System.Xaml.dll","/reference:System.Windows.Forms.dll")
 foreach ($lib in 'PresentationCore','PresentationFramework','WindowsBase') {
     $flags += "/reference:$net\WPF\$lib.dll"
 }

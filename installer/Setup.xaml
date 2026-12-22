@@ -1,4 +1,4 @@
-<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#082B32" Width="596" Height="454" TextElement.Foreground="#F4FFF8" TextElement.FontSize="15">
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#082B32" Width="596" Height="530" TextElement.Foreground="#F4FFF8" TextElement.FontSize="15">
   <Grid.Resources>
     <Style TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#F0FFF7"/>
@@ -30,7 +30,12 @@
   <StackPanel Margin="30,164,30,0">
     <TextBlock x:Name="Title" FontSize="21" FontWeight="SemiBold"/>
     <TextBlock x:Name="Info" TextWrapping="Wrap" LineHeight="21" Foreground="#D0E7E2" Margin="0,6,0,12"/>
-    <TextBlock x:Name="Dest" FontSize="13" Foreground="#94E6D4" TextTrimming="CharacterEllipsis" Margin="0,0,0,16"/>
+    <TextBlock Text="Pasta de instalação" FontSize="13" Foreground="#94E6D4" Margin="0,0,0,5"/>
+    <Grid Margin="0,0,0,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBox x:Name="Dest" FontSize="14" Padding="8,5" VerticalContentAlignment="Center" Background="#E5F5EF" Foreground="#153B39"/>
+      <Button x:Name="Browse" Grid.Column="1" Content="Procurar…" Margin="8,0,0,0" Height="36"/>
+    </Grid>
     <CheckBox x:Name="Desktop" Content="Criar atalho na área de trabalho" IsChecked="True"/>
     <CheckBox x:Name="Reuse" Content="Usar o jogo compilado e os saves desta pasta de trabalho" Visibility="Collapsed"/>
   </StackPanel>
