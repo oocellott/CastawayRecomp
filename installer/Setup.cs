@@ -40,6 +40,17 @@ namespace Castaway {
             return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart, info.FilePrivatePart);
         }
 
+        static bool CanReplace(string folder, bool allowSame) {
+            string file = Path.Combine(folder, "Castaway.exe");
+            string marker = Path.Combine(folder, "installed.txt");
+            if (!File.Exists(file) || !File.Exists(marker)) return false;
+            Version installed = ReadVersion(file);
+            if (Build >= new Version(0, 1, 3, 0) && !ProjectVersions.IsLegacy(Build) && ProjectVersions.IsLegacy(installed)) {
+                return File.ReadAllText(marker).Trim() == installed.ToString(3);
+            }
+            return installed < Build || (allowSame && installed == Build);
+        }
+
         Setup(string target, string programs, string desk) {
             root = target;
             menu = programs;
@@ -204,8 +215,8 @@ namespace Castaway {
             if (Directory.Exists(app)) PathGuard.CheckTree(app);
             bool old = File.Exists(Marker(app));
             if (Directory.Exists(app) && !old) throw new IOException("Há uma pasta app desconhecida no destino. Os arquivos foram preservados.");
-            if (!remove && old && File.Exists(Launcher) && ReadVersion(Launcher) > Build)
-                throw new IOException("Já existe uma versão mais nova instalada.");
+            if (!remove && old && File.Exists(Launcher) && !CanReplace(app, true))
+                throw new IOException("Esta versão instalada não aceita a substituição.");
             var stage = Path.Combine(root, "new-" + Guid.NewGuid().ToString("N"));
             var backup = Path.Combine(root, "old-" + Guid.NewGuid().ToString("N"));
             if (!remove) {
@@ -259,7 +270,7 @@ namespace Castaway {
                 if (!acquired) throw new IOException("Feche o launcher para atualizar.");
                 try {
                     PathGuard.CheckTree(app);
-                    if (!File.Exists(Path.Combine(app, "installed.txt")) || ReadVersion(Path.Combine(app, "Castaway.exe")) >= Build)
+                    if (!CanReplace(app, false))
                         throw new IOException("A instalação não aceita esta atualização.");
                     var updaterSetup = new Setup(target, programs, desk);
                     updaterSetup.Apply(false);
@@ -312,6 +323,7 @@ namespace Castaway {
                 if (File.ReadAllText(flag)!="teste") throw new Exception("Atualização");
                 using (var fixture = Self.GetManifestResourceStream("OldLauncher.Tests.exe"))
                 using (var output = File.Create(setup.Launcher)) fixture.CopyTo(output);
+                File.WriteAllText(setup.Marker(setup.app), "1.2.2");
                 Update(custom, setup.menu, setup.desktop, false);
                 if (ReadVersion(setup.Launcher) != Build || File.ReadAllText(flag) != "teste")
                     throw new Exception("Atualização automática");
@@ -319,6 +331,17 @@ namespace Castaway {
                 try { Update(custom, setup.menu, setup.desktop, false); }
                 catch (IOException) { rejected = true; }
                 if (!rejected) throw new Exception("Atualização sem versão nova");
+                using (var fixture = Self.GetManifestResourceStream("OldLauncher.Tests.exe"))
+                using (var output = File.Create(setup.Launcher)) fixture.CopyTo(output);
+                File.WriteAllText(setup.Marker(setup.app), "1.2.1");
+                rejected = false;
+                try { Update(custom, setup.menu, setup.desktop, false); }
+                catch (IOException) { rejected = true; }
+                if (!rejected || File.ReadAllText(flag) != "teste") throw new Exception("Marcador de migração inválido");
+                File.WriteAllText(setup.Marker(setup.app), "1.2.2");
+                setup.Apply(false);
+                if (ReadVersion(setup.Launcher) != Build || File.ReadAllText(flag) != "teste")
+                    throw new Exception("Migração manual");
                 setup.Apply(true);
                 if (File.Exists(setup.Launcher) || File.Exists(setup.Link(setup.menu)) || File.Exists(setup.Link(setup.desktop)) || File.ReadAllText(flag)!="teste") throw new Exception("Remoção");
                 setup.Apply(false);

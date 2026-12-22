@@ -2,6 +2,8 @@
 
 Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perfil aceita somente a edição norte-americana `SLUS_216.64`, versão 1.00 NTSC. Cada pessoa usa sua própria ISO.
 
+A versão atual é **0.1.3**. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
+
 ## Instalar no Windows
 
 1. Baixe **[Castaway-Setup.exe na página de versões](https://github.com/oocellott/CastawayRecomp/releases/latest)** e execute o instalador. Informe uma pasta no disco desejado, como `D:\\CastawayRecomp`, ou use **Procurar**. Ele cria um atalho no menu Iniciar e, se você quiser, outro na área de trabalho.
@@ -51,7 +53,7 @@ O launcher abre em janela e na resolução interna nativa (1×) na primeira exec
 
 O modo original produz cerca de 30 imagens novas por segundo em jogo. O cadeado indica que 60 FPS continua indisponível. O launcher mantém o limitador de velocidade ativo. A resolução escolhida no launcher prevalece na próxima partida mesmo se mudar a escala pelo F1 no jogo.
 
-No jogo, abra **F1** para alternar a tela ampla e escolher o nível da sobreposição de desempenho. Em 16:9, a correção mantém a interface reconhecida na área central com as proporções de 4:3. Algumas telas ainda podem precisar de ajustes. As validações e limitações estão no [registro da versão 1.2.2](DESENVOLVIMENTO-1.2.2.md).
+No jogo, abra **F1** para alternar a tela ampla e escolher o nível da sobreposição de desempenho. Em 16:9, a correção mantém a interface reconhecida na área central com as proporções de 4:3. Algumas telas ainda podem precisar de ajustes. As validações e limitações estão no [registro da versão 0.1.3](VALIDACAO-0.1.3.md).
 
 Mantenha **Castaway.exe** junto à pasta `scripts`. Para abrir de outro local, crie um atalho. **Jogar.cmd** continua disponível para iniciar pelo terminal sem passar pelo launcher. A linha de comando aceita, por exemplo, `.\Jogar.cmd -Escala 2 -TelaCheia`. A escolha pelo terminal vale só para essa partida.
 
@@ -85,7 +87,7 @@ O [relatório de desempenho](DESEMPENHO.md) descreve o teste, suas limitações 
 
 ## Gerar o instalador a partir dos fontes
 
-Na raiz do projeto, execute `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\build.ps1`. A saída é `dist\Castaway-Setup.exe`. Para uma nova versão, ajuste `launcher/Version.cs`, gere o instalador e anexe-o a uma versão pública estável com a tag correspondente no formato `v1.1.0`. O endereço do repositório fica em `launcher/Updates.cs`.
+Na raiz do projeto, execute `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\build.ps1`. A saída é `dist\Castaway-Setup.exe`. Para uma nova versão, ajuste `launcher/Version.cs`, gere o instalador e anexe-o a uma versão pública estável com a tag correspondente no formato `v0.1.3`. O endereço do repositório fica em `launcher/Updates.cs`.
 
 ## Compilar em outra máquina
 

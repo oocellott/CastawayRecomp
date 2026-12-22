@@ -145,7 +145,7 @@ namespace Castaway {
                             var data = json.Deserialize<Release>(await response.Content.ReadAsStringAsync());
                             if (id != dialogId) return;
                             var remote = Stable(data);
-                            if (remote != null && remote > CurrentVersion) {
+                            if (remote != null && !ProjectVersions.IsLegacy(remote) && remote > CurrentVersion) {
                                 if (installed && InstallerAsset(data) != null) {
                                     Dialog("Atualização disponível", "Versão instalada  •  " + CurrentVersion
                                         + "\nVersão disponível  •  " + remote
@@ -158,7 +158,9 @@ namespace Castaway {
                                     "Ver versão no GitHub", delegate { OpenReleases(data.tag_name); });
                                 return;
                             }
-                            if (remote != null) {
+                            if (remote != null && ProjectVersions.IsLegacy(remote)) {
+                                error = "O GitHub está exibindo uma versão da numeração antiga. Confira a página de versões.";
+                            } else if (remote != null) {
                                 Dialog("Tudo atualizado", "Você está usando a versão " + CurrentVersion + ". Não há uma versão estável mais recente.");
                                 return;
                             }

@@ -32,6 +32,9 @@ namespace Castaway {
             Check(Stable(new Release { tag_name="v9.0.0", prerelease=true }) == null, "Prévia");
             Check(Stable(new Release { tag_name="v9.0.0", draft=true }) == null, "Rascunho");
             Check(Stable(new Release { tag_name="v1.2.3/other" }) == null, "Tag inválida");
+            Check(ProjectVersions.IsLegacy(new Version(1,2,2)) && ProjectVersions.IsLegacy(new Version(1,1,0,0)) &&
+                !ProjectVersions.IsLegacy(new Version(1,0,0)) && !ProjectVersions.IsLegacy(new Version(1,2,3)),
+                "Numeração histórica");
             var asset = new ReleaseAsset {
                 name="Castaway-Setup.exe", size=1024, digest="sha256:" + new string('a', 64),
                 browser_download_url="https://github.com/" + Repository + "/releases/download/v1.2.3/Castaway-Setup.exe"

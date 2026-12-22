@@ -1,6 +1,6 @@
-# Castaway Recomp 1.2.2
+# Castaway Recomp 0.1.3
 
-Registro da versão 1.2.2 para SLUS-21664.
+Registro da versão 0.1.3 para SLUS-21664. Os recursos foram publicados originalmente como 1.2.2.
 
 ## Alterações
 
@@ -14,7 +14,8 @@ Registro da versão 1.2.2 para SLUS-21664.
 ## Validação local
 
 - Compilação nativa concluída e porcentagem verificada nos logs.
-- Instalador e launcher compilados. Testes isolados de atualização de 1.2.1 para 1.2.2, preservação de dados e rejeição de versão igual concluídos.
+- Instalador e launcher compilados. A migração da numeração antiga para 0.1.3 preserva os dados e rejeita versões iguais na atualização automática.
+- A migração de uma cópia da instalação 1.2.2 foi testada com um save e preferências descartáveis. O launcher 0.1.3 abriu após a troca.
 - Sessões de 300 quadros em 4:3 e 16:9 encerradas sem perda de áudio.
 - Menu e sobreposição renderizados em teste. Capturas da mesma cena mostram a ampliação do campo de visão em 16:9.
 - Capturas curtas em 4:3 e 16:9 foram conferidas na inicialização, na praia, na trilha e no menu de ocupação. A preparação integrada e os testes de aplicação e integridade do ajuste de HUD passaram.
