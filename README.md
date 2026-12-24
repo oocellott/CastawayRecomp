@@ -2,7 +2,7 @@
 
 Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perfil aceita somente a edição norte-americana `SLUS_216.64`, versão 1.00 NTSC. Cada pessoa usa sua própria ISO.
 
-A versão atual é **0.1.4**. A validação visual da campanha continua em andamento. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
+A versão atual é **0.1.5**. A tradução e a validação visual da campanha continuam em andamento. Consulte o [registro 0.1.5](VALIDACAO-0.1.5.md) para ver as áreas da primeira e da segunda ilhas verificadas e as lacunas que ainda faltam. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
 
 ## Instalar no Windows
 
@@ -87,7 +87,7 @@ O [relatório de desempenho](DESEMPENHO.md) descreve o teste, suas limitações 
 
 ## Gerar o instalador a partir dos fontes
 
-Na raiz do projeto, execute `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\build.ps1`. A saída é `dist\Castaway-Setup.exe`. Para uma nova versão, ajuste `launcher/Version.cs`, gere o instalador e anexe-o a uma versão pública estável com a tag correspondente no formato `v0.1.3`. O endereço do repositório fica em `launcher/Updates.cs`.
+Na raiz do projeto, execute `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\build.ps1`. A saída é `dist\Castaway-Setup.exe`. Para uma nova versão, ajuste `launcher/Version.cs`, gere o instalador e anexe-o a uma versão pública estável com a tag correspondente, como `v0.1.5`. O endereço do repositório fica em `launcher/Updates.cs`.
 
 ## Compilar em outra máquina
 

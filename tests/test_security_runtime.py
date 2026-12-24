@@ -28,8 +28,7 @@ class PortSecurity(unittest.TestCase):
     def test_prepare_is_idempotent(self):
         with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(archive) as source:
             root = Path(folder)
-            for relative in ("scripts/port.sh", "runtime/src/disc.cpp",
-                             "runtime/src/gs/gpu/gpu.cpp", "runtime/src/system.cpp"):
+            for relative in ("scripts/port.sh", *("runtime/src/" + name for name in runtime.CHANGES)):
                 name = next(n for n in source.namelist() if n.endswith("/" + relative))
                 path = root / relative
                 path.parent.mkdir(parents=True, exist_ok=True)

@@ -61,6 +61,26 @@ def verify(arc, code, rules):
                 assert "salvar" in result.lower()
                 if key != "3:595":
                     assert "<#>" in result
+            if code == "pt-BR" and key in {"0:2786", "0:3978", "0:3980", "0:3983"}:
+                assert result == "Tangerina"
+            if code == "pt-BR" and key in {"0:4988", "0:4991"}:
+                assert result == "Tangerineira"
+            if code == "pt-BR" and key in {"0:1906", "0:3846", "0:3848", "0:3851"}:
+                assert result == "Laranja-sanguínea"
+            if code == "pt-BR" and key in {"0:4814", "0:4817"}:
+                assert result == "Laranjeira-sanguínea"
+            if code == "pt-BR" and key == "0:1980":
+                assert result == "Pimenta"
+            if code == "pt-BR" and key == "0:4429":
+                assert result == "Pimenteira"
+            if code == "pt-BR" and key in {"3:80", "3:85"}:
+                assert result == "Praia do Píer"
+            if code == "pt-BR" and key == "0:7008":
+                assert result == "Colher laranjas-sanguíneas"
+            if code == "pt-BR" and key in {"0:7060", "0:7064", "0:6862"}:
+                assert result == {"0:7060": "Pegar limões-sicilianos", "0:7064": "Pegar limões", "0:6862": "Colher grama"}[key]
+            if code == "pt-BR" and key == "0:7124":
+                assert result == "Pegar Tangerinas"
             if code == "pt-BR" and key in {"0:3341", "0:3344", "0:3347"}:
                 assert result == "Fogueira"
             if code == "pt-BR" and key == "0:5074":
@@ -116,11 +136,77 @@ def verify(arc, code, rules):
             if code == "pt-BR" and key == "0:9062":
                 assert "comida ou amiga" in result
             if code == "pt-BR" and key in {"0:8992", "0:8993"}:
-                assert result == "Continuar a construir a canoa"
+                assert result == "Continuar construindo a canoa"
             if code == "pt-BR" and key in {"0:8995", "0:8996"}:
-                assert result == "Continuar a construir a jangada"
+                assert result == "Continuar construindo a jangada"
             if code == "pt-BR" and key == "3:1886":
                 assert result == "Plantar uma cultura"
+            if code == "pt-BR" and key == "0:7128":
+                assert result == "Pegar folhas de ti"
+            if code == "pt-BR" and key == "0:3334":
+                assert result == "Esta antena parece fazer parte de um rádio de avião."
+            if code == "pt-BR" and key == "0:2210":
+                assert result == "Bancada de madeira de lei"
+            if code == "pt-BR" and key == "0:6957":
+                assert result == "Pegar cipós"
+            if code == "pt-BR" and key == "0:2139":
+                assert result == "O rotim não é o material mais confortável da selva, mas fica bem legal quando trançado!"
+            if code == "pt-BR" and key == "0:1950":
+                assert result == "Bagre-do-canal"
+            if code == "pt-BR" and key in {"0:2190", "0:4061"}:
+                assert result == "Concha de berbigão"
+            if code == "pt-BR" and key in {"0:3491", "0:3518"}:
+                assert result == "Luminária"
+            if code == "pt-BR" and key == "0:2048":
+                assert result.startswith("Sutiã de coco")
+            if code == "pt-BR" and key == "0:7104":
+                assert result == "Pegar rotim"
+            if code == "pt-BR" and key in {"0:4994", "0:4997"}:
+                assert result == "Árvore de ti"
+            if code == "pt-BR" and key in {"0:4482", "0:4485"}:
+                assert result == "Depósito de argila"
+            if code == "pt-BR" and key in {"0:4940", "0:4943"}:
+                assert result == "Mamoeiro"
+            if code == "pt-BR" and key == "0:7092":
+                assert result == "Pegar mamões"
+            if code == "pt-BR" and key == "0:7303":
+                assert result == "Especial.../Encontrar todos os hieróglifos"
+            if code == "pt-BR" and key == "0:3378":
+                assert result == "Fragmentos de hieróglifos"
+            if code == "pt-BR" and key == "0:6227":
+                assert result == "Construir ponte"
+            if code == "pt-BR" and key in {"0:6744", "0:6748"}:
+                assert result == "Extrair obsidiana"
+            if code == "pt-BR" and key in {"0:6872", "0:6937"}:
+                assert result == "Colher feijão-de-metro"
+            if code == "pt-BR" and key == "0:6952":
+                assert result == "Colher cúrcuma"
+            if code == "pt-BR" and key == "0:7002":
+                assert result == "Pegar favo de mel"
+            if code == "pt-BR" and key == "0:6902":
+                assert result == "Colher sisal"
+            if code == "pt-BR" and key == "0:8998":
+                assert result == "Continuar construindo a ponte"
+            if code == "pt-BR" and key == "0:3731":
+                assert result == "Passagem do cânion"
+            if code == "pt-BR" and key in {"0:6216", "0:6218"}:
+                assert result == "Construir canoa"
+            if code == "pt-BR" and key in {"0:6225", "0:8978"}:
+                assert result == "Atravessar o abismo"
+            if code == "pt-BR" and key == "0:8994":
+                assert result == "Continuar construindo o catamarã"
+            if code == "pt-BR" and key == "0:9003":
+                assert result == "Você encontrou um pedaço do mapa do tesouro!"
+            if code == "pt-BR" and key == "0:7567":
+                assert "todos os fragmentos dos hieróglifos" in result
+            if code == "pt-BR" and key == "0:7048":
+                assert result == "Colher pinhões-mansos"
+            if code == "pt-BR" and key == "3:2021":
+                assert "guerra contra os extraterrestres" in result
+            if code == "pt-BR" and key == "3:2199":
+                assert result == "Você ainda não encontrou nenhum hieróglifo."
+            if code == "pt-BR" and key == "0:7559":
+                assert result == "<COLOR_FF0B0077>Novos_planos: roupas de rotim"
             if code == "pt-BR" and key == "0:8617":
                 assert all(token in result for token in ("$FoodName", "$Local:0", "$Local:1", "$Local:2"))
             if code == "pt-BR" and key in {"0:2011", "0:2013"}:

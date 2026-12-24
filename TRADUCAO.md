@@ -27,7 +27,7 @@ Apenas ajustar o idioma do PS2 para português manteve o título em inglês. A a
 | Marcadores de controle incompatíveis | 2 |
 | **Total com original preenchido** | **13.343** |
 
-A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.890 entradas foram adaptadas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
+A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.989 entradas foram adaptadas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
 
 O arquivo [revisao-final.json](idiomas/revisao-final.json) registra por posição os motivos para manter o original. A contagem inclui recursos compartilhados e repetições. Ela não comprova a tradução integral da campanha.
 
@@ -36,6 +36,12 @@ Esses números contam posições, inclusive repetições, mensagens de desenvolv
 ## Revisão e testes
 
 ### Segunda ilha
+
+Na revisão local da Selva do Avião, foram ajustados os nomes da bancada de madeira de lei, do rádio, da argila, do sisal e dos cipós, além das ações de coleta. Os textos de junco e suas descrições também foram padronizados. A validação automática conferiu as 16.255 posições de cada variante e os marcadores de controle.
+
+Os testes percorreram a vegetação e observaram ações de coleta. Uma nova execução com o cartão de teste confirmou “Árvore de ti” e “Pegar folhas de ti” na mesma tela. Também foram observados “Pegar pepinos” e o mapa da ilha. A captura da árvore não apresentou os artefatos de interface observados anteriormente.
+
+Estados rápidos podem conservar textos antigos na memória. A confirmação visual de cada redação exige carregar um cartão em uma nova execução. A transição para a Caverna Escura e a cobertura de todas as interações da segunda ilha continuam em revisão.
 
 A revisão contextual percorreu os objetivos de exploração, os diários de Barba Barba e de Moneywell, os avisos de descoberta e os textos relacionados a cultivo, galinhas, chimpanzés e canoas. Foram alinhados os nomes de penhascos, arbustos e túnel com os locais do mapa. A mensagem ao pegar uma galinha recuperou a escolha entre comida e amiga.
 
@@ -110,6 +116,32 @@ A montagem local e os testes das duas variantes de português verificam os marca
 
 Foram revisadas instruções de câmera, avanço rápido, descanso e fogueira, além de rótulos do modo de construção. Os testes conferem os códigos dos botões e o espaço nas tabelas. O diálogo de salvamento foi inspecionado em 1×, 2× e 3× conforme [a validação de texturas](VALIDACAO-TEXTURAS.md).
 
+### Caverna Escura e recursos da segunda ilha
+
+A entrada na Caverna Escura e a mensagem de descoberta foram observadas em jogo. Também foram vistos o comando de inspeção da Porta Antiga e a opção de colocar uma pedra no inventário.
+
+A revisão local ajustou os textos das estátuas reais, dos hieróglifos, do mamoeiro e de ações de coleta. Foram corrigidos nomes de recursos e a ação de construir a ponte. O texto de conclusão dos hieróglifos voltou a mencionar a guerra contra os extraterrestres, presente no original.
+
+As novas tabelas passaram pela validação automática e por uma inicialização limpa. A interface de inventário também foi conferida em uma cópia de teste de um estado rápido com as tabelas atualizadas. Estados rápidos comuns podem conservar textos anteriores.
+
+A leitura visual das novas frases em seus respectivos contextos continuava pendente ao fim daquela rodada. O avanço posterior está registrado abaixo.
+
+### Passagem íngreme e travessias
+
+A Passagem Íngreme foi localizada na Caverna Escura. O comando Explorar e o aviso de energia insuficiente apareceram em jogo. Após descansar com o colchonete, a personagem abriu a passagem e chegou à Selva da Rocha do Crânio.
+
+Foram revisados o nome da passagem do cânion, os comandos de construção e continuação de canoa, catamarã e jangada, o comando de atravessar o abismo e o aviso de descoberta de um pedaço do mapa do tesouro. Essas redações passaram pela montagem e pela verificação automática das tabelas. A conferência visual de cada uma ainda depende de alcançar a interação correspondente.
+
+### Travessia e exploração da segunda ilha
+
+Com a tradução atual em uma cópia de teste, foi possível descansar na Praia Oeste, retornar à Caverna Escura e atravessar a Passagem Íngreme. Na Selva da Rocha do Crânio foram vistos o comando “Identificar”, o nome “Árvore Desconhecida” e a ação “Pegar folhas de ti”. A coleta foi executada.
+
+A chegada às Planícies do Rio Oeste foi confirmada pela transição, pelo aviso de descoberta e pelo novo livro. Naquele registro, a chegada às Planícies do Rio Leste, à Selva do Rio Sul e à Praia Leste ainda estava pendente. A seção de validação da Leste abaixo documenta a chegada posterior e as capturas adicionais. Estados rápidos podem preservar nomes antigos de objetos, por isso os nomes novos foram conferidos após carregar pelo cartão.
+
+A comparação visual dos painéis amostrados está em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md).
+
+A revisão de nomes desta rodada está registrada em [VALIDACAO-ITENS.md](VALIDACAO-ITENS.md). O avanço visual na Oeste está registrado abaixo e em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md).
+
 ## Como revisar uma frase
 
 Edite [idiomas/pt-BR.json](idiomas/pt-BR.json) em UTF-8. As chaves de `entradas` usam o grupo e a posição, ambos contados a partir de zero. Por exemplo, `3:1617` corresponde ao pedido de START. Uma entrada específica tem prioridade sobre o glossário `palavras`. Prefira uma entrada específica se o sentido ou o gênero gramatical depender do contexto.
@@ -139,3 +171,26 @@ $iso = (Get-Content "$work\castaway.local.json" -Raw | ConvertFrom-Json).iso
 ```
 
 Os roteiros de desempenho e transições usam estados de referência em inglês. Escolha o teste de inicialização para conferir o idioma desde o começo.
+
+### Chegada às Planícies do Rio Oeste
+
+A passagem da Selva da Rocha do Crânio levou à mensagem de descoberta das planícies e à notificação do Manual de sobrevivência 2. O mapa identificou a área como Planícies do Rio Oeste. Foram observados nomes e ações de coleta na vegetação.
+
+A travessia para as Planícies do Rio Leste foi confirmada pelo mapa. Foram observados rótulos de passagem, algodão, trigo e planta desconhecida. A comparação dos recortes em 1×, 2× e 3× e a revisão textual estão registradas em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md) e [VALIDACAO-LESTE.csv](VALIDACAO-LESTE.csv). A cobertura visual de todas as interações ainda exige confirmação. Os testes usaram cartões descartáveis e a tradução local.
+
+
+### Complemento de validação da Leste
+
+A partir do mapa da Ilha do Avião, a seleção “Planícies do Rio Leste” foi confirmada e a viagem reproduzida. A área de chegada foi examinada em oito direções e em rotas cardeais mais longas. Os caminhos longos ao norte, oeste e leste não revelaram outros painéis. Ao sul, foi visto o comando “Atravessar o abismo” para a “Passagem do cânion”. Também foi observado o “Arbusto de Algodão”. A saída para a Selva do Rio Sul já tinha sido alcançada em uma captura anterior. Os nomes de trigo e planta desconhecida foram observados junto às ações correspondentes.
+
+Os recortes de trigo e planta desconhecida em 1×, 2× e 3× não mostraram as linhas quebradas relatadas antes. A tradução local não reintroduziu esses artefatos nos rótulos testados. O mapa também exibiu as legendas das quatro regiões da Ilha do Avião, enquanto “Praia do Píer” foi conferida no menu de viagem em 1×, 2× e 3×.
+
+A tabela [VALIDACAO-LESTE.csv](VALIDACAO-LESTE.csv) separa os textos vistos em captura dos registros revisados apenas na tabela. Isso fecha a varredura do ponto de chegada e das saídas identificadas, mas não equivale a testar visualmente cada recurso listado. Naquele momento, o avanço ainda estava apenas local.
+
+### Praia Oeste e Selva do Rio Sul — versão 0.1.5
+
+Com uma partida carregada pelo cartão e o pacote atual, a viagem para a Praia Oeste foi reproduzida pelo mapa. A interação de um coqueiro mostrou “Pegar Folhas de Palmeira”, “Pegar Cocos” e “Coqueiro”. O painel passou pela comparação em 1×, 2× e 3× sem as linhas quebradas anteriores.
+
+A chegada à Selva do Rio Sul pela Passagem do Cânion foi repetida. Uma rota oeste longa percorreu a clareira florestada; norte, sul e leste ficam junto à borda da cachoeira no ponto testado. O mapa mostrou a Ilha do Avião e também permitiu alternar para a Ilha do Naufrágio.
+
+A captura “Pegar Relva” da costa continua desconsiderada para a versão atual: foi produzida por um estado rápido antigo. A tabela e o teste atual usam “Colher grama”, que apareceu em contexto na Selva do Rio Sul. A rota ainda não foi reproduzida na Praia Leste sem restaurar o estado antigo. A tabela da Leste tem 173 registros; 149 continuam revisados apenas no texto. Veja [VALIDACAO-0.1.5.md](VALIDACAO-0.1.5.md) para os limites desta rodada.
