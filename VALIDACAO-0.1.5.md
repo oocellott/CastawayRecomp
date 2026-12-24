@@ -9,15 +9,15 @@ Esta versão reúne novas revisões locais de PT-BR e registros de validação v
 - Na Selva do Avião, foram observados itens e ações revisados, incluindo árvore de ti, folhas de ti, pepinos, cipós e plantas coletáveis. A passagem da Caverna Escura para a Selva da Rocha do Crânio também foi validada em rodadas anteriores.
 - As Planícies do Rio Oeste e do Rio Leste, a passagem do cânion, o trigo e a planta desconhecida permanecem cobertos pelos registros anteriores. Os limites de captura de itens estão discriminados em [VALIDACAO-LESTE.csv](VALIDACAO-LESTE.csv) e [VALIDACAO-ITENS.md](VALIDACAO-ITENS.md).
 
-## Textos antigos em estados rápidos
+## Praia Leste e textos antigos em estados rápidos
 
-Uma captura antiga da costa exibe “Pegar Relva”. Ela veio de um estado rápido anterior e não reflete a tabela atual. A tradução atual usa “Colher grama”, coberta por teste de tabela e observada na Selva do Rio Sul. Não use aquela captura como confirmação visual da redação atual na Praia Leste. Para conferir essa área em contexto, ainda é necessário voltar a ela numa execução atual sem restaurar o estado que contém o texto antigo.
+A rota da Praia Leste foi reproduzida com o pacote atual numa execução limpa. A captura `praia-leste-rota-atual-237` mostra “Flor de Hibisco Amarela” durante o percurso. Essa observação substitui a lacuna anterior sobre não haver uma rota atual carregada. Uma captura antiga da costa exibe “Pegar Relva”, mas veio de um estado rápido anterior e não reflete a tabela atual: a tabela usa “Colher grama”, vista na Selva do Rio Sul.
 
 ## Texturas e limites
 
 As comparações anteriores em 1×, 2× e 3× estão descritas em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md). Nesta rodada, os painéis do coqueiro e da grama foram comparados nas três escalas e não mostraram as linhas soltas já corrigidas. Isso não substitui uma comparação de escala para cada painel da ilha.
 
-A tabela de recursos da Leste contém 173 registros, mas 149 foram revisados apenas na tabela e não têm texto associado a uma captura. Também falta reproduzir a rota da Praia Leste com a tradução atual carregada. Por isso, esta versão registra o progresso da segunda ilha sem marcar a validação visual completa.
+A tabela de recursos da Leste contém 173 registros. A captura atual confirma o nome da flor de hibisco amarela, cujos dois IDs aparecem como duplicatas; 147 registros continuam revisados apenas na tabela, sem texto associado a uma captura. Por isso, esta versão registra o progresso da segunda ilha sem marcar a validação visual completa.
 
 ## Versão e artefatos
 
