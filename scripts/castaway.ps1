@@ -19,6 +19,19 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $prepareOnly = $Action -eq 'Prepare'
 if ($prepareOnly) { $Action = 'Build' }
+# Use a little CPU oversubscription for the C++ build, capped by installed RAM.
+# Keep an explicit -Jobs value authoritative for machines where the user knows a better limit.
+if ($Action -eq 'Build' -and !$PSBoundParameters.ContainsKey('Jobs')) {
+    $cpuWorkers = [Math]::Min(16, [Math]::Max(4, [Environment]::ProcessorCount + 4))
+    $memoryWorkers = 8
+    try {
+        $memoryBytes = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory
+        if ($memoryBytes -gt 0) {
+            $memoryWorkers = [Math]::Min(16, [Math]::Max(4, [int][Math]::Floor($memoryBytes / 1GB)))
+        }
+    } catch { }
+    $Jobs = [Math]::Min($cpuWorkers, $memoryWorkers)
+}
 Remove-Item Env:\CASTAWAY_TEXT -ErrorAction SilentlyContinue
 # Evita que opções herdadas redirecionem o compilador ou os caches do runtime.
 foreach ($variable in @('PS2_VU_CXX','CXX','CC','CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','INCLUDE','LIB','CXXFLAGS','CPPFLAGS','LDFLAGS','PS2_VU_LIVE','PS2_EE_LIVE','PS2_IOP_LIVE')) {
@@ -145,9 +158,22 @@ function Invoke-ProgressCommand([string]$Program, [string[]]$Arguments) {
     & $Program @Arguments | ForEach-Object {
         $line = [string]$_
         Write-Host $line
-        if ($line -match '== \[(\d+)/6\]') {
+        if ($line -match '^== \[(\d+)/6\]') {
             $script:compileStage = [int]$Matches[1]
+            $stageLabels = @(
+                'Lendo arquivos da ISO',
+                'Preparando o executável do jogo',
+                'Traduzindo o código do jogo',
+                'Explorando o início do jogo',
+                'Preparando programas vetoriais',
+                'Compilando o executável para Windows'
+            )
+            Write-Host "[setup] $($stageLabels[$script:compileStage - 1])…"
             Write-CompileProgress (20 + ($script:compileStage - 1) * 12)
+        } elseif ($line -match '^\[port\] testing round (\d+) of at most (\d+)') {
+            $round = [int]$Matches[1]
+            $rounds = [int]$Matches[2]
+            Write-Host "[setup] Explorando a inicialização (rodada $round/$rounds)…"
         } elseif ($line -match '\[(\d+)/(\d+)\]' -and [int]$Matches[2] -gt 0) {
             $fraction = [double]$Matches[1] / [double]$Matches[2]
             if ($script:compileStage -eq 6) { Write-CompileProgress ([int](80 + 14 * $fraction)) }
@@ -268,7 +294,7 @@ if ($Action -eq 'Build') {
     Write-Host '[setup] Ferramentas…'
     Install-Engine
     Write-CompileProgress 10
-    Write-Host '[setup] Compilando…'
+    Write-Host "[setup] Compilando com $Jobs tarefas paralelas…"
     $env:Path = "$tools\llvm-mingw\bin;$tools\cmake\bin;$tools\ninja;$tools\python;$tools\mingit\cmd;$tools\mingit\usr\bin;$tools\busybox;$env:SystemRoot\System32"
     $env:PS2_JOBS = "$Jobs"
     Push-Location -LiteralPath $engine

@@ -21,24 +21,30 @@ struct Stats {
     Clock::time_point sample = Clock::now(), last{};
     double cpu_before = 0;
     std::uint64_t frames = 0;
+    std::uint64_t last_picture = 0;
+    bool have_picture = false;
     std::vector<double> intervals;
     std::atomic<double> gpu{-1};
     std::atomic<bool> gpu_enabled{false};
     bool started = false;
 
-    void present() {
+    void present(std::uint64_t picture) {
         if (!level) return;
+        if (have_picture && picture == last_picture) return;
         const auto now = Clock::now();
         if (last.time_since_epoch().count()) {
             const double ms = std::chrono::duration<double, std::milli>(now - last).count();
             if (intervals.size() < 2048) intervals.push_back(ms);
         }
         last = now;
+        last_picture = picture;
+        have_picture = true;
         ++frames;
     }
     void set(int value) {
         level = value;
         sample = Clock::now(); last = {}; frames = 0; intervals.clear();
+        have_picture = false;
         cpu_before = 0;
         gpu_enabled.store(level >= 2);
 #ifdef _WIN32

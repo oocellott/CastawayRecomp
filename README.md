@@ -2,7 +2,7 @@
 
 Protótipo para Windows x64 de **The Sims 2: Castaway** de PlayStation 2. O perfil aceita somente a edição norte-americana `SLUS_216.64`, versão 1.00 NTSC. Cada pessoa usa sua própria ISO.
 
-A versão atual é **0.1.5**. A tradução e a validação visual da campanha continuam em andamento. Consulte o [registro 0.1.5](VALIDACAO-0.1.5.md) para ver as áreas da primeira e da segunda ilhas verificadas e as lacunas que ainda faltam. Se você usa uma versão com a numeração antiga, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
+A versão pública atual é **0.1.6**. Ela inclui a revisão PT-BR do catálogo e segue em validação visual. Consulte o [registro 0.1.6](VALIDACAO-0.1.6.md) para ver o escopo e as limitações conhecidas. Para instalações anteriores, consulte a [migração e a correspondência das versões](VERSIONAMENTO.md).
 
 ## Instalar no Windows
 
@@ -10,7 +10,7 @@ A versão atual é **0.1.5**. A tradução e a validação visual da campanha co
 2. Abra o launcher, clique em **Localizar a ISO** e escolha sua imagem original USA/Canada. Clique em **Jogar** e confirme a preparação. A primeira vez exige internet, espaço para as ferramentas e tempo para compilar o jogo no seu computador.
 3. Escolha o idioma, a resolução e o modo de tela. Mantenha o disco da ISO conectado. Comece com a resolução nativa se tiver problemas de desempenho.
 
-Este é um projeto experimental e independente, sem vínculo com a Electronic Arts. O instalador requer Windows x64 e .NET Framework 4.8. Cada usuário fornece sua própria ISO. O instalador não contém a imagem de disco, o jogo compilado nem saves. A tradução brasileira segue em revisão e o modo de 60 FPS continua bloqueado.
+Este é um projeto experimental e independente, sem vínculo com a Electronic Arts. O instalador requer Windows x64 e .NET Framework 4.8. Cada usuário fornece sua própria ISO. O instalador não contém a imagem de disco, o jogo compilado nem saves. A tradução brasileira segue em revisão e o modo de 60 FPS continua bloqueado; o [plano técnico local](PLANO-60FPS.md) registra a investigação em andamento.
 
 **Atualização** • Clique em **Buscar atualizações** para consultar a última versão estável no GitHub. Quando houver um instalador oficial com SHA-256 publicado, o launcher oferece baixar, verificar e instalar a atualização. O instalador preserva os dados locais. A consulta é manual. Se não houver digest válido, use a página da versão.
 
@@ -96,12 +96,12 @@ Use uma pasta de caminho curto, por exemplo `C:\Projetos\CastawayRecomp`. Arrast
 O projeto usa `local-seguro` como pasta de trabalho padrão. Para escolher outra pasta privada em comandos de desenvolvimento, use o mesmo parâmetro `-WorkDir` em cada chamada. Ambientes antigos sem verificação ficam preservados. Prepare uma nova pasta para usar as verificações de integridade. Consulte [Segurança](SECURITY.md).
 
 ```powershell
-.\Compilar.cmd -Iso "D:\Discos\Castaway.iso" -Jobs 8
+.\Compilar.cmd -Iso "D:\Discos\Castaway.iso"
 .\Testar.cmd
 .\Jogar.cmd
 ```
 
-A compilação traduz o código do processador principal para C++ e o compila com Clang. O [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/041bc897304148e6a39578b00655781008d6cdef) fornece o runtime de gráficos, programas vetoriais, áudio, leitura do disco e controle. Antes de compilar, [runtime.py](scripts/runtime.py) verifica os hashes dos arquivos C++ que altera e aplica os ajustes de vídeo, leitura, idioma e encerramento. O runtime pode traduzir código adicional durante a execução em janela. Para incorporar o que foi descoberto, feche o jogo e rode **Compilar.cmd** novamente. A revisão e os hashes estão em [config/SLUS-21664.json](config/SLUS-21664.json).
+A compilação traduz o código do processador principal para C++ e o compila com Clang. O número padrão de tarefas paralelas se ajusta aos processadores lógicos e à RAM instalada; use `-Jobs N` para definir um valor manualmente. O [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/041bc897304148e6a39578b00655781008d6cdef) fornece o runtime de gráficos, programas vetoriais, áudio, leitura do disco e controle. Antes de compilar, [runtime.py](scripts/runtime.py) verifica os hashes dos arquivos C++ que altera e aplica os ajustes de vídeo, leitura, idioma e encerramento. O runtime pode traduzir código adicional durante a execução em janela. Para incorporar o que foi descoberto, feche o jogo e rode **Compilar.cmd** novamente. A revisão e os hashes estão em [config/SLUS-21664.json](config/SLUS-21664.json).
 
 ## Validar o boot
 

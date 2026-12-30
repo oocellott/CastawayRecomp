@@ -78,7 +78,22 @@ CHANGES = {
             if (gpu_on()) gpu::draw(s, vertices, needed);
 #endif
             if (kind == 2) { ctx->scissor = saved_scissor; ++g_setup_generation; }"""),
+            ('std::uint32_t g_present_frame = 0;',
+             'std::uint32_t g_present_frame = 0;\nstd::uint32_t g_present_pictures = 0;'),
+            ('std::uint32_t present_frame() { return g_present_frame; }',
+             'std::uint32_t present_frame() { return g_present_frame; }\nstd::uint32_t present_pictures() { return g_present_pictures; }'),
+            ('queue::post(queue::kPresent, static_cast<std::uint32_t>(frame_count()), 0, &regs, sizeof regs);',
+             '''const std::uint64_t flips = kernel::pace_pictures(), refreshes = kernel::pace_refreshes(), copies = kernel::pace_copies();
+    const std::uint64_t pictures = flips && flips * 8 >= refreshes ? flips : copies;
+    queue::post(queue::kPresent, static_cast<std::uint32_t>(frame_count()), static_cast<std::uint32_t>(pictures), &regs, sizeof regs);'''),
+            ('            g_present_frame = h.arg0;',
+             '            g_present_frame = h.arg0;\n            g_present_pictures = h.arg1;'),
         ],
+    ),
+    "gs/gs.hpp": (
+        "ce4ac466fe0e961f6162c7b4e360d6b6f438e38d8967b69bb95fccc34c9c6349",
+        [('std::uint32_t present_frame();  // the emulation frame the picture that is being presented belongs to (drawing thread)',
+          'std::uint32_t present_frame();  // the emulation frame the picture that is being presented belongs to (drawing thread)\nstd::uint32_t present_pictures();')],
     ),
     "disc.cpp": (
         "94da1cc8f265fcdae8c726120e64d3e546684f4c64d6b3032d058af435992ea5",
@@ -160,7 +175,9 @@ void castaway_report() {
         std::fprintf(stderr, "[castaway] unexpected stop: %s\\n", g_halt_reason.c_str());
         return 3;
     }
-    return 0;''')],
+    return 0;'''),
+         ('std::uint64_t frames_run() { return g_frames; }',
+          'std::uint64_t frames_run() { return g_frames; }\nstd::uint32_t pictures_shown() { return gs::present_pictures(); }')],
     ),
 }
 

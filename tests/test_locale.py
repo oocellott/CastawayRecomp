@@ -66,9 +66,9 @@ def verify(arc, code, rules):
             if code == "pt-BR" and key in {"0:4988", "0:4991"}:
                 assert result == "Tangerineira"
             if code == "pt-BR" and key in {"0:1906", "0:3846", "0:3848", "0:3851"}:
-                assert result == "Laranja-sanguínea"
+                assert result == "Laranja sanguínea"
             if code == "pt-BR" and key in {"0:4814", "0:4817"}:
-                assert result == "Laranjeira-sanguínea"
+                assert result == "Laranjeira sanguínea"
             if code == "pt-BR" and key == "0:1980":
                 assert result == "Pimenta"
             if code == "pt-BR" and key == "0:4429":
@@ -76,7 +76,7 @@ def verify(arc, code, rules):
             if code == "pt-BR" and key in {"3:80", "3:85"}:
                 assert result == "Praia do Píer"
             if code == "pt-BR" and key == "0:7008":
-                assert result == "Colher laranjas-sanguíneas"
+                assert result == "Colher laranjas sanguíneas"
             if code == "pt-BR" and key in {"0:7060", "0:7064", "0:6862"}:
                 assert result == {"0:7060": "Pegar limões-sicilianos", "0:7064": "Pegar limões", "0:6862": "Colher grama"}[key]
             if code == "pt-BR" and key == "0:7124":
@@ -140,7 +140,7 @@ def verify(arc, code, rules):
             if code == "pt-BR" and key in {"0:8995", "0:8996"}:
                 assert result == "Continuar construindo a jangada"
             if code == "pt-BR" and key == "3:1886":
-                assert result == "Plantar uma cultura"
+                assert result == "Fazer um plantio"
             if code == "pt-BR" and key == "0:7128":
                 assert result == "Pegar folhas de ti"
             if code == "pt-BR" and key == "0:3334":
@@ -190,7 +190,7 @@ def verify(arc, code, rules):
             if code == "pt-BR" and key == "0:3731":
                 assert result == "Passagem do cânion"
             if code == "pt-BR" and key in {"0:6216", "0:6218"}:
-                assert result == "Construir canoa"
+                assert result == "Construir uma canoa"
             if code == "pt-BR" and key in {"0:6225", "0:8978"}:
                 assert result == "Atravessar o abismo"
             if code == "pt-BR" and key == "0:8994":
@@ -225,6 +225,33 @@ def verify(arc, code, rules):
                 assert "<BUTTON_1C>" in result and "<BUTTON_1B>" in result
             if code == "pt-BR" and key == "3:1745":
                 assert "Preencher cômodo" in result and "<BUTTON_0C>" in result
+            if code == "pt-BR" and key == "0:7220":
+                assert result == "Usar Papel Higiênico"
+            if code == "pt-BR" and key == "0:8726":
+                assert "paraquedas" in result and "garotos" in result and "pára-quedas" not in result
+            if code == "pt-BR" and key == "0:8649":
+                assert "Ativou um portal" in result
+            if code == "pt-BR" and key == "3:1125":
+                assert "Diretores_de_Desenvolvimento" in result and "Sênior" in result
+            if code == "pt-BR" and key == "0:5122":
+                assert result.startswith("Não se deixe enganar por esta lança de bambu.")
+            if code == "pt-BR" and key == "0:5286":
+                assert result == "Conjunto de janelas pré-quebradas por coquetel molotov"
+            if code == "pt-BR" and key == "3:243":
+                assert result == "Missão: procurar e destruir armas biológicas"
+            if code == "pt-BR" and key == "0:6676":
+                assert result == "Sem interação"
+            if code == "pt-BR" and key == "0:3174":
+                assert result == "Texto provisório"
+            if code == "pt-BR" and key == "0:5065":
+                assert result == "Descrição provisória do machado de metal."
+            if code == "pt-BR" and key == "3:1545":
+                assert result == "Samoieda"
+            if code == "pt-BR" and key == "3:1595":
+                assert result == "Bichon Frisé"
+            if code == "pt-BR" and key == "3:1677":
+                assert "Depuração" in result and "Laranja" in result and "Título" in result
+                assert "<PULSE_6833FFFFFF>" in result and "<BUTTON_" not in result
     assert cursor == len(packed)
     for key, n in counts.items():
         assert report["contagem"].get(key, 0) == n

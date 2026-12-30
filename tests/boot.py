@@ -61,6 +61,7 @@ def run():
     ap.add_argument("--press", action="append", default=[])
     ap.add_argument("--every", type=int, default=150)
     ap.add_argument("--island", action="store_true")
+    ap.add_argument("--patches", type=Path, help="Arquivo de patches do runtime")
     args = ap.parse_args()
     engine = args.engine.resolve()
     runs = engine.parent / "runs"
@@ -71,7 +72,7 @@ def run():
     formatter = engine / "scripts/mcformat.py"
     subprocess.run([sys.executable, "-I", formatter, card], check=True)
     if not args.island:
-        return stage(args, out, card)
+        return stage(args, out, card, patches=args.patches)
     original = hashlib.sha256(card.read_bytes()).digest()
     args.frames, args.every = 6400, 400
     args.press = [
@@ -81,7 +82,7 @@ def run():
         "4410:cross:8", "4560:down:8", "4600:down:8", "4640:down:8",
         "4680:down:8", "4740:cross:8", "4990:right:8", "5030:right:8",
         "5070:right:8", "5140:cross:8", "5350:cross:8", "5600:cross:8", "6060:cross:8"]
-    if stage(args, out / "salvar", card, scene_capture(engine, "sim", 4330)):
+    if stage(args, out / "salvar", card, scene_capture(engine, "sim", 4330), args.patches):
         return 1
     check = subprocess.run([sys.executable, "-I", formatter, "check", card],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -98,10 +99,10 @@ def run():
         "5930:cross:8", "6220:cross:8"]
     return stage(args, out / "carregar", card, ["--axis", "5550:lx:255:110",
                  "--axis", "5730:ly:0:110", "--frame-at", "5900", "--frame-at", "6100",
-                 *scene_capture(engine, "praia", 5890)])
+                 *scene_capture(engine, "praia", 5890)], args.patches)
 
 
-def stage(args, out, card, extra=()):
+def stage(args, out, card, extra=(), patches=None):
     out.mkdir(exist_ok=True)
     engine = args.engine.resolve()
     game = engine / "games/castaway"
@@ -111,6 +112,8 @@ def stage(args, out, card, extra=()):
            "--misses", out / "misses.txt", "--frames", str(args.frames),
            "--frames-dir", out, "--frame-every", str(min(args.every, args.frames)),
            "--frame-at", str(args.frames-1), *extra]
+    if patches is not None:
+        cmd.extend(["--patches", patches.resolve()])
     for press in args.press:
         cmd.extend(["--press", press])
     log = out / "boot.log"

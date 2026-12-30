@@ -177,7 +177,7 @@
   },
   "host/window.cpp": {
     "original": "303107e4adbb0654d0eef569f02f9b2ee86b9384246048681f3ba1a1fd2be696",
-    "final": "83b7ff4955fc1d9d31112ba6b882456cd64b77babab88ecb149c459eb6ac198e",
+    "final": "4755b6f528a4d72c75957465f929002c8ffeb8edf7b581c26e95a9c6310ac5a7",
     "edits": [
       [
         "\nnamespace {\n",
@@ -213,7 +213,7 @@
       ],
       [
         "    const std::function<void(const std::uint32_t *, std::uint32_t, std::uint32_t)> copy = show_pixels, none;",
-        "    const std::function<void(const std::uint32_t *, std::uint32_t, std::uint32_t)> copy = show_pixels, none;\n    const auto render_measured = [&] {\n        auto result = ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0);\n        if (result == ps2::Rendered::presented) g_castaway_metrics.present();\n        return result;\n    };"
+        "    const std::function<void(const std::uint32_t *, std::uint32_t, std::uint32_t)> copy = show_pixels, none;\n    const auto render_measured = [&] {\n        auto result = ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0);\n        if (result == ps2::Rendered::presented) g_castaway_metrics.present(ps2::pictures_shown());\n        return result;\n    };"
       ],
       [
         "if (ps2::render_pending(g_gpu_present, g_gpu_present ? none : copy, show_speed, 8.0) == ps2::Rendered::idle)",
@@ -272,6 +272,16 @@
       [
         "    ninja -C \"$dir\" $jobs $keep \"$@\" > \"$log\" 2>&1 || rc=$?",
         "    if ninja -C \"$dir\" $jobs $keep \"$@\" 2>&1 | tee \"$log\"; then rc=0; else rc=${PIPESTATUS[0]}; fi"
+      ]
+    ]
+  },
+  "runtime/include/ps2/system.hpp": {
+    "original": "fd6cb2ab348dc34c5dafb9607accc076a20a345a2d306c566f1d7173eabb3e45",
+    "final": "574cf2408df4ec00fbbb1460397a8e594a66af7a58fd315dd6aa8c52a820e9c4",
+    "edits": [
+      [
+        "std::uint64_t frames_run();",
+        "std::uint64_t frames_run();\nstd::uint32_t pictures_shown();"
       ]
     ]
   }

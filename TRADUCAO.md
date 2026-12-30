@@ -27,9 +27,21 @@ Apenas ajustar o idioma do PS2 para português manteve o título em inglês. A a
 | Marcadores de controle incompatíveis | 2 |
 | **Total com original preenchido** | **13.343** |
 
-A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 9.989 entradas foram adaptadas. Há 502 posições que ainda usam o original. A maioria contém nomes, marcadores provisórios, sentinelas ou mensagens internas. Oito textos continuam sem adaptação. Outros textos idênticos ao original também podem estar em inglês.
+A versão **PT-PT** usa o original em 7.478 lacunas. Na versão **PT-BR**, 10.345 entradas foram adaptadas. Restam 182 posições preservadas como nomes próprios ou de raças, identificadores, variáveis e códigos de formato ou controle. As sete entradas de texto que estavam sem adaptação receberam texto PT-BR ou uma indicação provisória em português.
 
 O arquivo [revisao-final.json](idiomas/revisao-final.json) registra por posição os motivos para manter o original. A contagem inclui recursos compartilhados e repetições. Ela não comprova a tradução integral da campanha.
+
+### Revisão de grafia e vocabulário PT-BR — 0.1.6 local
+
+A busca percorreu as 16.255 posições dos seis grupos do pacote gerado e conferiu grafias europeias recorrentes, incluindo hífen e acentuação. Foram corrigidos “Usar Papel Higiênico” (`0:7220`) e o bilhete (`0:8726`), que agora usa “paraquedas”, “garotos” e “Ponto” no lugar dos marcadores ingleses “Stop”. O texto interno `0:8649` foi reescrito em PT-BR; os créditos (`3:1125`) agora usam “Diretores” e “Sênior”. A frase da história dos hieróglifos (`3:2021`) foi ajustada para “guerra contra os extraterrestres”. O texto da espada de Barba Barba (`0:5125`), já traduzido no catálogo, foi retirado da lista de lacunas mantidas.
+
+A varredura não encontrou outro caso das grafias PT-PT incluídas nessa lista nos textos localizados. Esta checagem lexical não substitui a revisão contextual e visual da campanha.
+
+### Revisão das 501 posições residuais — local
+
+Das 501 posições que ainda usavam o texto original, 319 tinham texto de depuração, rótulo provisório ou descrição aproveitável. Foram adaptadas entradas de depuração e instruções internas, os marcadores `TEMP` passaram a usar rótulos provisórios em português, e a descrição da lança de bambu e o nome da missão de armas biológicas foram traduzidos. “Samoyed” virou “Samoieda” e “Bichon Frise” virou “Bichon Frisé”.
+
+As 182 posições restantes são nomes próprios e nomes internacionais de raças (131), textos idênticos usados como nomes ou rótulos (19), identificadores e variáveis (17), nomes ou controles (7), formatos numéricos (4) e códigos de controle (4). Não são 182 frases em inglês que ainda faltem traduzir. Nos campos em que a ISO só trazia `TEMP`, o texto agora informa que é provisório; a tradução não recupera conteúdo que não existe na fonte. Vários registros vêm de recursos compartilhados com outros jogos e podem não aparecer em Castaway.
 
 Esses números contam posições, inclusive repetições, mensagens de desenvolvimento, nomes próprios, itens de outros jogos e instruções de outras plataformas. Não é possível deduzir uma porcentagem de cobertura da campanha por essa contagem. O critério de comparação não detecta todos os textos incompletos nem todas as frases em inglês.
 
@@ -65,7 +77,7 @@ Foram ajustados 26 rótulos de destino para “Ir para:”. A alteração passou
 
 As próximas verificações devem percorrer ações, fabricação, objetivos, diários e viagens nas demais áreas. A cobertura visual ainda é parcial.
 
-A revisão complementar adaptou rótulos internos legíveis e mensagens provisórias. Esses rótulos não substituem o conteúdo ausente. As 502 posições preservadas estão registradas em [revisao-final.json](idiomas/revisao-final.json). A próxima etapa é conferir as telas da campanha em jogo.
+A revisão complementar adaptou rótulos internos legíveis e mensagens provisórias. Esses rótulos não substituem o conteúdo ausente. As 182 posições preservadas estão registradas em [revisao-final.json](idiomas/revisao-final.json). A próxima etapa é conferir as telas da campanha em jogo.
 
 A rodada final revisou rótulos de catálogo, textos de objetivos, mensagens, nomes de locais e menus. Foram preenchidas 2.396 das 3.002 lacunas da rodada anterior. O registro de revisão conserva as exceções e distingue os textos ainda sem adaptação. A revisão visual de todas as telas da campanha continua pendente.
 
@@ -181,16 +193,82 @@ A travessia para as Planícies do Rio Leste foi confirmada pelo mapa. Foram obse
 
 ### Complemento de validação da Leste
 
-A partir do mapa da Ilha do Avião, a seleção “Planícies do Rio Leste” foi confirmada e a viagem reproduzida. A área de chegada foi examinada em oito direções e em rotas cardeais mais longas. Os caminhos longos ao norte, oeste e leste não revelaram outros painéis. Ao sul, foi visto o comando “Atravessar o abismo” para a “Passagem do cânion”. Também foi observado o “Arbusto de Algodão”. A saída para a Selva do Rio Sul já tinha sido alcançada em uma captura anterior. Os nomes de trigo e planta desconhecida foram observados junto às ações correspondentes.
+A partir do mapa da Ilha do Avião, a seleção “Planícies do Rio Leste” foi confirmada e a viagem reproduzida. A área de chegada foi examinada em oito direções e em rotas cardeais mais longas. Os caminhos longos ao norte, oeste e leste não revelaram outros painéis. Ao sul, foi visto o comando “Atravessar o abismo” para a “Passagem do cânion”. Também foi observado o “Arbusto de Algodão”. O mapa confirmou depois que a Passagem do cânion retorna às Planícies do Rio Oeste. Os nomes de trigo e planta desconhecida foram observados junto às ações correspondentes.
 
 Os recortes de trigo e planta desconhecida em 1×, 2× e 3× não mostraram as linhas quebradas relatadas antes. A tradução local não reintroduziu esses artefatos nos rótulos testados. O mapa também exibiu as legendas das quatro regiões da Ilha do Avião, enquanto “Praia do Píer” foi conferida no menu de viagem em 1×, 2× e 3×.
 
 A tabela [VALIDACAO-LESTE.csv](VALIDACAO-LESTE.csv) separa os textos vistos em captura dos registros revisados apenas na tabela. Isso fecha a varredura do ponto de chegada e das saídas identificadas, mas não equivale a testar visualmente cada recurso listado. Naquele momento, o avanço ainda estava apenas local.
 
-### Praia Oeste e Selva do Rio Sul — versão 0.1.5
+### Praia Oeste e Planícies do Rio Oeste — versão 0.1.5
 
 Com uma partida carregada pelo cartão e o pacote atual, a viagem para a Praia Oeste foi reproduzida pelo mapa. A interação de um coqueiro mostrou “Pegar Folhas de Palmeira”, “Pegar Cocos” e “Coqueiro”. O painel passou pela comparação em 1×, 2× e 3× sem as linhas quebradas anteriores.
 
-A chegada à Selva do Rio Sul pela Passagem do Cânion foi repetida. Uma rota oeste longa percorreu a clareira florestada; norte, sul e leste ficam junto à borda da cachoeira no ponto testado. O mapa mostrou a Ilha do Avião e também permitiu alternar para a Ilha do Naufrágio.
+A travessia para o outro lado da Passagem do cânion foi repetida. Uma rota oeste longa percorreu a clareira florestada; norte, sul e leste ficam junto à borda da cachoeira no ponto testado. O mapa mostrou a Ilha do Avião e também permitiu alternar para a Ilha do Naufrágio.
 
-A captura “Pegar Relva” da costa continua desconsiderada para a versão atual: foi produzida por um estado rápido antigo. A tabela e o teste atual usam “Colher grama”, que apareceu em contexto na Selva do Rio Sul. A rota ainda não foi reproduzida na Praia Leste sem restaurar o estado antigo. A tabela da Leste tem 173 registros; 149 continuam revisados apenas no texto. Veja [VALIDACAO-0.1.5.md](VALIDACAO-0.1.5.md) para os limites desta rodada.
+A captura “Pegar Relva” da costa veio de um estado rápido antigo. A tabela atual usa “Colher grama”, vista nas Planícies do Rio Oeste. Veja [VALIDACAO-0.1.5.md](VALIDACAO-0.1.5.md) para o registro da rodada publicada e a seção abaixo para a revisão da rota.
+
+### Continuação local com o pacote PT-BR atual
+
+Os roteiros antigos da segunda ilha substituíam o pacote indicado pelo projeto por uma tabela PT-BR anterior. As capturas novas desta continuação usam o pacote gerado de `idiomas/pt-BR.json` e registram a confirmação de localização no log da execução.
+
+Uma partida de teste selecionou a Praia Oeste no mapa da Ilha do Avião e percorreu a trilha. A redação anterior da flor amarela foi capturada em 1×, 2× e 3×. A revisão da rota mostrou o rótulo “Selva do Avião”, a tela de carregamento e a entrada na selva. O caminho no sentido oposto levou à jangada para a Praia do Píer. O diário ainda mostrava “Encontrar a outra praia” em aberto. A validação da chegada posterior está registrada abaixo.
+
+Com o mesmo pacote atual, “Planta Desconhecida” / “Identificar”, “Pé de Trigo” / “Pegar Trigo” e “Arbusto de Algodão” / “Pegar Algodão” foram conferidos nas Planícies do Rio Leste. Os três painéis foram comparados em 1×, 2× e 3×; os textos estão em PT-BR e os recortes não mostram as linhas quebradas anteriores. Nas Planícies do Rio Oeste, “Árvore Desconhecida”, “Grama” e “Colher grama” também foram vistos com o pacote atual.
+
+### Revisão dos recursos e objetivos da Ilha do Avião
+
+As quatro cores de hibisco receberam a mesma convenção. O nome da flor acompanha o da planta, como em “Flor de hibisco amarelo”. No Manual de sobrevivência 2, os objetivos passaram a “Fazer um plantio” e “Colher o que plantou”. As duas frases do manual e a flor amarela foram vistas em jogo após carregar pelo cartão. As outras três cores foram conferidas na tabela.
+
+Os 173 registros que a [planilha da Leste](VALIDACAO-LESTE.csv) tinha à época e os 115 registros de [VALIDACAO-PLANICIES.csv](VALIDACAO-PLANICIES.csv) foram comparados com o pacote montado. A rodada acrescentou 16 associações a capturas de grama, coqueiro, pessegueiro e milho. Uma mesma redação pode corresponder a vários IDs ou aparecer em outra área da ilha.
+
+Nas Planícies do Rio Oeste, o contorno pela clareira mostrou “Pé de Milho” e “Pegar Milho”. As aproximações ao marcador de passagem junto à borda da clareira não mostraram rótulo de destino e não produziram transição.
+
+As comparações de escala e o teste do diálogo de salvamento estão em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md).
+
+### Chegada confirmada à Praia Leste
+
+O mapa identifica as Planícies do Rio Oeste como local atual após a travessia do cânion. A clareira e o milho dos registros anteriores pertencem às Planícies do Rio Oeste.
+
+Nas Planícies do Rio Leste, o acesso direto à praia foi localizado na subida estreita entre as palmeiras. A travessia mostrou o nome do destino, o carregamento e o aviso “Você explorou a segunda ilha!”. O diário marcou “Encontrar a outra praia” como concluído. A mesma marca foi conferida após salvar na praia e reiniciar pelo cartão de teste. O livro também carregou as redações atuais dos objetivos de plantio e colheita.
+
+Na Praia Leste foram vistos toranjeira, mamoeiro, pedra, concha, canteiro de melancias, cipós, mamão, mensagem engarrafada e píer antigo. A coleta de toranja foi executada e mostrou a quantidade obtida. A inspeção do píer exibiu os objetivos do vulcão e liberou o plano de canoa. A opção “Construir canoa” abriu a ficha com os materiais e requisitos.
+
+A ligação entre a Selva do Rio Sul e a Praia Leste foi percorrida nos dois sentidos. Pela praia, siga pelo trecho de areia além do píer antigo e pegue a trilha entre o tronco com cipós e a rocha. Na selva, a descida estreita no sentido oposto leva ao marcador “Praia Leste” e desemboca junto aos cipós da praia. Perto da saída da selva, “Identificar” revelou a ação “Pegar Arroz” e foi possível colher o recurso.
+
+As capturas da trilha, do aviso de descoberta, do diário e das interações estão em `work/ilha2-saida-270/`. As comparações de escala estão em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md).
+
+### Auditoria textual final da segunda ilha
+
+O catálogo atual das planilhas de recursos contém 292 linhas e 189 IDs únicos. A comparação com a ISO e o pacote PT-BR confirmou todas as origens e traduções; nenhum ID do catálogo permanece na lista de lacunas, os marcadores de texto foram preservados e não foram encontrados os termos PT-PT verificados. A varredura lexical e o boot localizado de 60 quadros passaram.
+
+Isso fecha a tradução textual dos itens e ações catalogados. Na planilha da Leste, 97 registros continuam identificados como revisão apenas textual; eles não foram reclassificados como validação visual. A cobertura visual completa da segunda ilha continua pendente para esses registros.
+
+### Revisão linguística dos 97 registros da Leste
+
+Os 97 IDs únicos foram conferidos contra o original e as regras PT-BR atuais. A varredura dos termos PT-PT selecionados não encontrou ocorrências. Oito IDs foram refinados: seis usos de “laranja sanguínea”/“laranjeira sanguínea” passaram a grafia sem hífen; “NEW PLAN: Hieroglyphic Stele” virou “NOVO PLANO: estela hieroglífica”; e o rótulo “Hieróglifo” perdeu um espaço final. Os outros 89 textos foram mantidos. A planilha e `idiomas/pt-BR.json` foram atualizados juntos.
+
+A revisão textual está fechada para esses 97 registros. A coluna de verificação continua apontando que a evidência visual individual em jogo está pendente; não foi feita afirmação de validação em 1×, 2× ou 3× para os itens sem captura.
+
+### Primeira rodada textual da terceira ilha
+
+A planilha [VALIDACAO-TERCEIRA-ILHA.csv](VALIDACAO-TERCEIRA-ILHA.csv) reúne 114 registros relacionados à terceira ilha: 26 posições de nomes de áreas, 36 do diário e objetivos do Lorde Stickywyck e 52 registros de itens, descrições e notificações compartilhadas. Todos foram comparados com o original e com a tabela efetiva. Itens marcados TEMP, inclusive entradas sem adaptação, continuam identificados como presença em jogo pendente.
+
+Foram padronizados “Planícies dos Gêiseres”, “Mirante do Vulcão”, “Teatro Antigo” e “Poça de Maré”. “Gêiser” segue a grafia usada pelo [Serviço Geológico do Brasil](https://sgb.gov.br/vulcoes); “poça de maré” aparece no [Guia do Naturalista do Projeto Coral Vivo](https://coralvivo.org.br/wp-content/uploads/2022/08/Guia_do_Naturalista_Digital_0822.pdf#page=20). Os objetivos “Chegar à última ilha” foram alinhados à terceira ilha, e o nome “Cume do Vulcão” agora coincide com o mapa e o aviso de conclusão.
+
+O diário recebeu ajustes de fluidez e concordância, incluindo a frase sobre Elizabeth, o coco que acompanha Stickywyck, e a referência à coleta de lixo. Também foram revisados nomes ligados ao templo, à coroa, às fontes termais e aos gêiseres. As entradas TEMP não foram tratadas como conteúdo confirmado do jogador.
+
+A validação visual desta ilha permanece pendente: o boot localizado curto passou em 60/60 quadros e a captura mostra apenas a tela inicial. Nenhum painel da terceira ilha foi marcado como visto, e ainda não há comparação de cantos, cortes ou bordas em 1×, 2× e 3×. Acompanhe esse estágio em [VALIDACAO-TEXTURAS.md](VALIDACAO-TEXTURAS.md).
+
+### Segunda rodada textual bruta da terceira ilha
+
+A varredura das tabelas originais por referências ao vulcão, ao povo da Lhama, aos hieróglifos, ao mapa do tesouro e à canoa acrescentou 37 IDs à planilha, levando o total a 151 registros. Entraram nomes e descrições dos hieróglifos e do mapa, notificações de coleta, o diário de Lorde Reginald Stickywyck, textos do vulcão, plataformas e canoa.
+
+Foi traduzida a descrição da espada de Barba Barba que ainda estava em inglês. Também foram alinhados os nomes das praias e da selva ao norte e ao sul do vulcão, a coroa do Rei Lhama, o manuscrito e os avisos de tesouro; algumas descrições receberam ajustes de fluidez e de vocabulário PT-BR. Os registros TEMP continuam identificados como presença em jogo pendente, e nenhum texto foi marcado como visualmente confirmado.
+
+A tentativa de acesso com os saves e estados locais não chegou à terceira ilha. A tradução permanece local; a validação em jogo, as capturas e a comparação de bordas em 1×, 2× e 3× continuam para uma rodada posterior.
+
+### Auditoria de cobertura da terceira ilha
+
+O cruzamento das tabelas originais com os termos dos locais, objetivos, diário, lhamas, hieróglifos, tesouro e canoa encontrou diálogos compartilhados sobre lhamas e piratas, traduzidos nos IDs `0:8728` e `0:8723`. Com a varredura final das descrições e notificações, a planilha totaliza 156 IDs. As três variantes repetidas de Praia Sul do Vulcão, Praia Norte do Vulcão e Selva Norte do Vulcão foram alinhadas.
+
+O cruzamento entre a planilha e a tabela ativa do idioma encontrou 12 traduções que estavam documentadas, mas ainda sem vínculo por ID no JSON. Esses rótulos de área, o trono do Rei Lhama e o aviso de descoberta da ilha foram adicionados. A varredura final acrescentou duas descrições do mapa do tesouro (`0:1821` e `0:3076`) e o aviso de desbloqueio do diário de Barba Barba (`0:7473`), já traduzidos no JSON, além da mensagem compartilhada sobre o Capitão Bigodes (`0:8723`), adaptada do português de Portugal. Agora os 156 registros têm tradução PT-BR associada ao ID e nenhum repete o original em inglês. Dezoito registros cuja coluna portuguesa da ISO está marcada como TEMP também receberam tradução; resta confirmar se aparecem no jogo. A busca ainda encontrou comandos de depuração e passagens dos diários das ilhas anteriores, que não pertencem ao conteúdo jogável exclusivo da terceira ilha. A cobertura visual permanece pendente.

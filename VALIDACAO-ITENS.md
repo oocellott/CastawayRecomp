@@ -16,7 +16,7 @@ Alguns nomes de espécies, como Chub, Cowcod e Boccaccio, permanecem para revis�
 
 As tabelas PT-BR e PT-PT passaram pela verificação de tamanho, marcadores e integridade. Os testes de HUD, interface e segurança também passaram. Foram comparadas telas da passagem e da identificação de árvores em 1×, 2× e 3×. Os recortes não mostraram as linhas soltas anteriormente relatadas.
 
-A chegada às Planícies do Rio Oeste e do Rio Leste foi confirmada. Na Leste, foram observados a passagem do cânion, algodão, trigo e planta desconhecida. A varredura de oito direções registrou a área de chegada e a saída para a Selva do Rio Sul. Estados rápidos podem preservar nomes antigos de objetos, então os novos textos foram conferidos após carregar pelo cartão em cópia de teste.
+A chegada às Planícies do Rio Oeste e do Rio Leste foi confirmada. Na Leste, foram observados a passagem do cânion, algodão, trigo e planta desconhecida. A varredura de oito direções registrou a área de chegada. A Passagem do cânion retorna às Planícies do Rio Oeste, conforme o local atual no mapa. Estados rápidos podem preservar nomes antigos de objetos, então os novos textos foram conferidos após carregar pelo cartão em cópia de teste.
 
 ## Referências de nomenclatura
 
